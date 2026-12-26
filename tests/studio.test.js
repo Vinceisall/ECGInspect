@@ -1,0 +1,121 @@
+// Node 22+. Exercise the shipped UI handlers without a browser, database or network.
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const web=file=>fs.readFileSync(path.join(__dirname,"..","web",file),"utf8");
+const script=web("studio.js")+"\n"+web("schedule.js");
+const element=()=>({
+  children:[],style:{},dataset:{},classList:{add(){},remove(){}},
+  append(...nodes){this.children.push(...nodes)},
+  replaceChildren(){this.children=[]},
+  setAttribute(){},toggleAttribute(){},querySelector(){return null},
+  showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},
+  getContext(){return new Proxy({},{get:()=>()=>{}})}
+});
+const segment=index=>({index,score:1,primary:[index*3600+100],secondary:[],only_x:1,only_g:0,rr_ms:12});
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+async function app(search=""){
+  const ui=Object.fromEntries([...web("studio.html").matchAll(/ id="(\w+)"/g)].map(m=>[m[1],element()]));
+  const calls=[];
+  const change={index:0,beats:[130],note:"旧备注",revision:1,done:false,edited:"2026-01-05T00:00:00Z"};
+  const latest={...change,beats:[300],note:"新备注",revision:2};
+  const data={id:1,name:"trial",original_fs:250,windows:3,seconds:30,segments:[0,1,2].map(segment),states:{0:latest}};
+  const list=[1,2].map(id=>({id,windows:3,name:"r"+id,model:"m",done:0,lead:"I"}));
+  const schedule={id:1,budget:2,policy:"bounded",rows:list,queue:list.map(r=>({record_id:r.id,index:0,score:1}))};
+  const context=vm.createContext({
+    URLSearchParams,window:{location:{search},addEventListener(){},scrollTo(){}},document:{getElementById:id=>ui[id],createElement:element},
+    FormData,Float32Array,confirm:()=>true,
+    fetch:async(url,options)=>{
+      calls.push({url,options});
+      const result=obj=>Response.json(obj);
+      if(url==="/api/records")return result(list);
+      if(url==="/api/schedules")return result(options.method==="POST"?{id:1}:[]);
+      if(url.startsWith("/api/schedules/1?order="))return result({...schedule,order:url.split("=")[1],switches:1,score_order_switches:1});
+      if(url==="/api/schedules/preview")return result({...schedule,token:"preview",model:"m",
+        rows:list.map(r=>({...r,remaining:3,fixed:1,bounded:1,free:1})),
+        summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
+      if(url==="/api/import")return result({id:1,reused:true});
+      if(url==="/api/records/1")return result(data);
+      if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
+      if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
+      if(options.method==="PUT")return result({...JSON.parse(options.body),revision:3});
+      if(url.endsWith("/windows/0"))return new Response(new ArrayBuffer(14400),{headers:{"Content-Type":"application/octet-stream"}});
+      throw Error(url);
+    }
+  });
+  vm.runInContext(script,context);
+  await flush();
+  return {ui,calls,read:expr=>vm.runInContext(expr,context)};
+}
+const file=name=>new File(["example"],name);
+test("File selection rejects mismatches and submits the correct fields in either order",async()=>{
+  const {ui,calls}=await app();
+  ui.files.onchange({target:{files:[file("A.hea"),file("B.dat")]}});
+  assert.equal(ui.analyze.disabled,true);
+  ui.files.onchange({target:{files:[file("A.dat"),file("A.hea")]}});
+  assert.equal(ui.analyze.disabled,false);
+  ui.analyze.onclick();await flush();
+  const form=calls.find(c=>c.url==="/api/import").options.body;
+  assert.equal(form.get("header").name,"A.hea");
+  assert.equal(form.get("wave").name,"A.dat");
+  assert.equal(ui.note.value,"新备注");
+  assert.equal(ui.time.textContent,"00:00 – 00:10");
+});
+test("Drop, history filtering, reload old draft, and save against the latest revision",async()=>{
+  const {ui,calls,read}=await app();
+  ui.drop.ondrop({preventDefault(){},dataTransfer:{files:[file("A.hea"),file("A.dat")]}});
+  ui.analyze.onclick();await flush();
+  ui.history.onclick();await flush();
+  assert.equal(ui.versions.open,true);
+  assert.equal(ui.snapshots.children.length,2);
+  ui.snapshots.children[1].children[0].children[1].onclick();
+  assert.equal(ui.versions.open,false);
+  assert.equal(ui.note.value,"旧备注");
+  assert.equal(read("dirty"),true);
+  assert.ok(!calls.some(c=>c.options.method==="PUT"));
+  ui.draft.onclick();await flush();
+  const saved=calls.find(c=>c.options.method==="PUT");
+  assert.deepEqual(JSON.parse(saved.options.body),{revision:2,beats:[130],done:false,note:"旧备注"});
+  assert.equal(ui.revision.textContent,"版本 3");
+  assert.equal(read("dirty"),false);
+});
+test("Budget rounds up, ties sort by time and confirmed segments are skipped",async()=>{
+  const {read}=await app();
+  const p=read("plan({windows:11,segments:Array.from({length:11},(_,index)=>({index,score:2})),states:{0:{done:true}}},'score','10%')");
+  assert.deepEqual([...p[1]],[0,1]);
+  assert.equal(p[2],1);
+});
+test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{
+  const {ui,calls,read}=await app("?view=batch");
+  assert.equal(ui.planner.hidden,false);
+  ui.selectAll.onclick();
+  assert.equal(ui.slots.value,2);
+  ui.compare.onclick();await flush();
+  assert.equal(ui.comparison.hidden,false);
+  assert.equal(ui.allocationRows.children.length,2);
+  ui.startSchedule.onclick();await flush();
+  assert.equal(ui.count.textContent,"0 / 2 段");
+  assert.equal(read("record.id"),1);
+  assert.equal(ui.sortLabel.hidden,true);
+  ui.done.onclick();await flush();
+  assert.equal(read("record.id"),2);
+  assert.equal(ui.count.textContent,"1 / 2 段");
+  assert.equal(ui.note.value,"");
+  assert.equal(calls.find(c=>c.options.method==="PUT").url,"/api/records/1/windows/0");
+  ui.done.onclick();await flush();
+  assert.equal(ui.count.textContent,"2 / 2 段");
+  assert.equal(ui.message.textContent,"批量复核任务已完成。");
+});
+test("Saved task URL and bulk file matching",async()=>{
+  const {ui,read}=await app("?task=1");
+  assert.equal(ui.taskBar.hidden,false);
+  ui.visitOrder.value="triples";
+  ui.visitOrder.onchange();await flush();
+  assert.equal(ui.exportPlan.href,"/api/schedules/1/export?order=triples");
+  assert.equal(read("pairFiles(['a.hea','b.dat','b.hea','a.dat'].map(name=>({name})))[0]['.dat'].name"),"a.dat");
+  assert.throws(()=>read("pairFiles([{name:'a.dat'}])"),/缺少配对/);
+  assert.throws(()=>read("pairFiles([{name:'a.hea'},{name:'a.hea'}])"),/重复/);
+  assert.throws(()=>read("pairFiles([{name:'a.atr'}])"),/勿包含/);
+});

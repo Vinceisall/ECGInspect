@@ -1,0 +1,95 @@
+# ECGInspect · 心电信号智能复核系统
+
+**本地工作台 v0.4 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+
+## 研究结果
+
+在 MIT-BIH 同库保留集的 20 名受试者、3600 个片段上，每条复核 10% 时，融合模型覆盖 62.80% 的可评价错误，分歧比例覆盖 67.98%。差值的 95% 配对重抽样区间跨零。补充实验中，保持模型和总预算不变，预定分组下保底调度使覆盖数从 184 增至 254（共 293 次）。尚未进行真人复核计时研究。
+
+[独立评测与失败案例](docs/validation.md) · [冻结方案及复核命令](validation/README.md) · [批量调度说明](docs/scheduling.md)
+
+![推理和评价的数据流](docs/figures/pipeline.png)
+
+## 本地工作台
+
+在已配置的 Windows 项目目录双击 **Start-ECGInspect.cmd**，保留启动窗口，打开 [本地记录库](http://127.0.0.1:8765/)。停止服务可在启动窗口按 Ctrl+C。请勿直接双击 web/studio.html。
+
+1. 点击“加载公开样例”，或同时选择同名的 .hea 和 .dat 文件，再点击“开始分析”。仅使用公开或已去标识化的数据。
+2. 观察融合模型选出的片段，勾选“修改标记”进行增删，填写备注。保存草稿或确认完成后，回到记录库重新打开即可继续复核。
+3. 在已保存的片段点击“修订历史”。载入历史版本后，保存会追加新版本。导出 JSON 可取得自动标记、人工修订、备注和当前心搏序列。
+4. 打开[批量复核](http://127.0.0.1:8765/?view=batch)，点“体验 3 条公开样例”或批量导入自己的文件。选择总段数，比较固定、保底和自由三种分配方式。点击方案卡片后保存任务，进入跨记录复核。已保存任务可继续查看。详见[使用方法与调度实验](docs/scheduling.md)。
+5. 顶栏“批量调度实验”会另开离线实验页，需已有 ECGInspect-Batch.html。该页使用开发集预计算结果，进度与本地 SQLite 记录库分开。
+
+**首次从源码安装**　使用 Python 3.12，在项目根目录执行以下 PowerShell 命令。仓库附带开发集模型和派生结果，样例命令只获取并校验 104、105、108 号的六个公开信号文件。已有其他合规文件时可跳过样例下载。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe prepare.py --batch-samples
+.\.venv\Scripts\python.exe server.py --open
+```
+
+使用 uv 时，前两步可换为 `uv venv --python 3.12` 和 `uv pip install --python .venv\Scripts\python.exe -r requirements-lock.txt`。详见[系统设计、接口及验收说明](docs/studio.md)。
+
+## 离线实验演示
+
+从源码首次安装后，需要按下方“复现实验”生成离线包。本地多记录调度可直接在工作台的“批量复核”中运行。
+
+要直接进入批量调度，打开 **ECGInspect-Batch.html**。常规入口 **ECGInspect.html** 默认打开单条复核。两个入口的顶部均有“单条复核”和“批量调度实验”按钮，右侧显示 v0.2.1。浏览器可能为不同本地文件分别保存进度，切换文件前请先导出重要修改。
+
+本地已有离线演示包时，双击 ECGInspect.html，在当前版本的 Edge 或 Chrome 中使用。无需服务器、账号或独立显卡。默认包内含全部 28 条开发记录，排序与批量实验结果由 Python 离线预计算。
+
+**答辩演示入口**　进入“批量调度实验”，依次切换固定、保底、自由分配。选择“全部记录”查看总量，再选第 1 批对比 108 号与 104 号。点击“复核”进入该方案实际选出的队列。批量实验只使用第一版融合模型，按受试者五折划分。切回“单条复核”则可对照不同模型的按人留一结果。两种模式共用同一记录的人工修改，原始评测仍保持不变。
+
+1. 选择 105 号记录与 10% 复核比例。30 分钟波形分为 180 段，左侧显示排名最高的 18 段。
+2. 保持专家标注关闭，先观察 XQRS 和 GQRS 标记及心搏间隔偏差。切换排序方法，比较不同队列。
+3. 选择“查看算法一致时的误检”，观察 17 分 00 秒开始的 10 秒。这一教学入口会显示专家标注。两算法分歧为零，但最右侧有一个多余的检测标记。当前融合模型也没把此段排进前 18。
+4. 勾选“修改标记”，点击多余的红叉移除它。空白位置点击可补充标记。撤销只覆盖当前片段本次操作。完成后进入尚未处理的最高优先级片段。
+5. 导出当前记录的 JSON，保存修订前后的心搏位置和完成状态。位置从零开始，以整条记录的采样点为单位。队列下标也从零开始。原始信号和论文统计不受修改影响。浏览器可能限制本地文件的持久存储，请及时导出。
+
+离线实验页仅支持打包时指定的 MIT-BIH 记录。两个版本均不支持将导出的 JSON 反向导入。工作台可直接回读数据库中的修订。
+
+## 复现实验
+
+安装上述环境后，在项目根目录执行以下命令。首次完整复现会从 PhysioNet 获取约 55 MB 的开发数据，逐文件核验 SHA-256。正式测试集不参与默认流程。重新生成模型后请重启工作台。
+
+```powershell
+.\.venv\Scripts\python.exe prepare.py --partition dev --workers 4
+.\.venv\Scripts\python.exe study.py
+.\.venv\Scripts\python.exe compare.py
+.\.venv\Scripts\python.exe round2.py
+.\.venv\Scripts\python.exe batch.py
+.\.venv\Scripts\python.exe queue_study.py
+.\.venv\Scripts\python.exe stress.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe verify_studio.py
+.\.venv\Scripts\python.exe build.py
+```
+
+默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
+
+## 工程结构
+
+| 路径 | 责任 |
+|---|---|
+| split.json、checksums.txt | 固定记录划分和源文件完整性 |
+| prepare.py | 数据校验、双检测器、11 个特征、参考标注匹配 |
+| study.py | 按人留一验证、对照与消融、全开发集模型拟合 |
+| compare.py | 按受试者配对重抽样，检查结果对样本构成的敏感性 |
+| local_rr.py、round2.py | 局部心搏间隔假设、分歧方向、预算上限和对照实验 |
+| batch.py、stress.py | 分组验证、约束调度、重复分组和去掉两条高错误记录后重训 |
+| scheduling.py、queue_study.py | 不等长记录分配、队列查看顺序、五折结果回放 |
+| web/、build.py | Canvas 波形与本地复核工作流、打包 |
+| inference.py、verify_studio.py | 无标注推理、开发集复算一致性检查 |
+| server.py、storage.py | 本地 HTTP 接口、SQLite 记录库、分片修订与冲突检测 |
+| tests/ | 规则、泄漏防范和端到端复算测试 |
+| [开题与实验方案](docs/protocol.md) | 研究问题、指标、局限与后续验收 |
+| [开发集实验记录](docs/development.md) | 结果、失败案例和结论边界 |
+| [文献调研](docs/literature.md) | 9 项相关工作的来源、方法和启发 |
+| [第二轮实验报告](docs/round2-results.md) | 单条排序、批量调度、反例和敏感性分析 |
+
+## 数据、归属和发布
+
+原始数据来自 Moody G, Mark R. [MIT-BIH Arrhythmia Database v1.0.0](https://physionet.org/content/mitdb/1.0.0/). PhysioNet, 2005. DOI 10.13026/C2F305。数据按 [ODC Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/) 使用。原始波形、标注、依赖和内嵌数据的离线包默认不进入版本库。派生分析结果请保留来源声明。
+
+心搏检测器采用 [WFDB Python](https://github.com/MIT-LCP/wfdb-python) 的现有实现。本项目的片段特征、计数回归训练、排序评测、复核交互和测试等代码采用 [MIT 许可](LICENSE)。数据及其来源声明按上文保留，第三方依赖各自遵循原有许可。项目开发使用了生成式 AI 辅助编程、测试和文档整理。

@@ -1,0 +1,10 @@
+policy,order,selected,switches,first_quarter,early_covered,covered
+fixed,score,504,172,127,450,578
+fixed,triples,504,88,127,447,578
+fixed,record,504,23,127,362,578
+bounded,score,504,219,127,496,812
+bounded,triples,504,96,127,488,812
+bounded,record,504,23,127,282,812
+free,score,504,214,127,496,879
+free,triples,504,90,127,487,879
+free,record,504,18,127,283,879

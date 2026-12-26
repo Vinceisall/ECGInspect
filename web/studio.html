@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 本地复核工作台</title><link rel="stylesheet" href="/studio.css">
+<script src="/studio.js" defer></script>
+<script src="/schedule.js" defer></script>
+</head>
+<body>
+<header><div class="width nav">
+<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.4</small></div>
+<nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a></nav>
+<span class="local">●　仅本机运行</span></div></header>
+<main class="width">
+<div id="message" role="status" hidden></div>
+<div id="library">
+<div class="between title"><div><h1>心电记录库</h1><p>导入公开或已去标识化的心电信号，在本机运行双检测器与复核排序模型。</p></div></div>
+<section class="ingest">
+<div id="drop"><svg width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 25v7h24v-7M20 26V6m-8 8 8-8 8 8"/></svg>
+<h2 id="filesTitle">将 .hea 和 .dat 文件一起拖到这里</h2>
+<p id="filesDetail">同名 WFDB 文件对，无需 .atr 专家标注</p>
+<input type="file" multiple accept=".hea,.dat" hidden id="files">
+<div class="row"><button id="pick">选择文件</button><button id="analyze" class="primary" disabled>开始分析</button></div>
+</div>
+<div class="intro"><span class="kicker">快速体验</span><h2>使用 MIT-BIH 105 号记录</h2>
+<p>30 分钟 · MLII 导联 · 360 Hz</p>
+<p>首次打开会运行检测与排序。此记录参与过训练，仅用于体验。再次打开会恢复已有进度。</p>
+<button id="sample">加载公开样例　→</button>
+</div>
+</section>
+<div class="hint">支持 16 / 212 编码，100–1000 Hz，30 秒至不足 30 分 10 秒。分析首导联的完整 10 秒片段，其他采样率统一换算到 360 Hz。文件上限为 48 MiB。</div>
+<div class="between sub"><h2>已保存记录 <span id="total"></span></h2><div class="row"><button id="reload">刷新列表</button><button id="scheduleLink" class="primary">批量复核　→</button></div></div>
+<section id="saved"></section>
+</div>
+<div id="planner" hidden>
+<div class="between title"><div><h1>批量复核</h1><p>共享一个波形时长预算，比较同一模型为各条记录分配的片段数。</p></div>
+<div class="row"><input type="file" id="multiFiles" hidden multiple accept=".hea,.dat"><button id="importPairs">批量导入文件</button><button id="demoGroup">体验 3 条公开样例</button></div></div>
+<div id="importInfo" class="hint" hidden></div>
+<div class="planner-grid">
+<section class="block">
+<div class="between"><h2>选择记录</h2><button class="compact" id="selectAll">全选</button></div>
+<div id="candidates"></div>
+<div class="between line"><b id="selection"></b><small>仅统计未确认片段</small></div>
+</section>
+<section class="block">
+<div class="between"><h2>总复核预算</h2><div id="presets" class="row"></div></div>
+<div class="row duration"><label><input id="slots" type="number" min="2" step="1" value="2" aria-label="总片段数"> 段</label><span>× 10 秒</span><strong id="duration"></strong></div>
+<p class="hint" id="range"></p>
+<button id="compare" class="primary">比较三种方案</button>
+</section>
+</div>
+<section id="comparison" class="block" hidden>
+<div class="between"><h2>名额分配对比</h2><small id="summary"></small></div>
+<div class="table-scroll"><table id="allocation"><thead><tr><th>记录</th><th>待复核</th><th>固定分配</th><th>保底分配</th><th>自由分配</th></tr></thead><tbody id="allocationRows"></tbody></table></div>
+<div id="policies"></div>
+<p id="policyHint" class="hint"></p>
+<div class="between line"><small>分数之和仅供方案比较，无法据此计算实际错误覆盖率。</small><button class="primary" id="startSchedule">保存任务并开始复核　→</button></div>
+</section>
+<div class="between sub"><h2>已保存任务</h2><button id="reloadPlans">刷新任务</button></div>
+<section id="savedPlans"></section>
+</div>
+<div id="workspace" hidden>
+<div id="taskBar" class="between" hidden><b id="taskTitle"></b><div class="row"><a class="btn" id="exportPlan" download>导出任务 JSON</a><button id="backPlans">返回批量复核</button></div></div>
+<div id="orderBar" class="row" hidden><label>查看顺序 <select id="visitOrder"><option value="score">全批分数优先</option><option value="triples">同记录每组 3 段</option><option value="record">逐条记录完成</option></select></label>
+<small id="switchInfo"></small></div>
+<div class="between title"><div><h1 id="recordTitle"></h1><p id="recordInfo"></p></div>
+<div class="row"><label id="sortLabel">排序依据 <select id="sort"><option value="score">融合模型</option><option value="diff">算法分歧次数</option><option value="rr_ms">最大 RR 偏差</option><option value="time">按时间</option></select></label>
+<label id="budgetLabel">复核比例 <select id="budget"><option>5%</option><option selected>10%</option><option>20%</option><option>30%</option><option>100%</option></select></label>
+<a id="export" class="btn" download>导出 JSON</a></div></div>
+<p class="hint" id="training"></p>
+<div class="workspace">
+<aside><div class="block border"><div class="between"><h2>复核队列</h2><b id="count"></b></div>
+<progress value="0" max="1" id="progress"></progress>
+<div class="between"><small id="queueHeading">起始时间</small><small id="col">模型分数</small></div></div>
+<div id="queue"></div><div class="between" id="pageNav" hidden><button id="earlier">上一页</button><small id="pageNumber"></small><button id="later">下一页</button></div></aside>
+<section class="block" id="editor">
+<div class="between"><div><small id="rank"></small><h2 id="time"></h2></div>
+<div class="row"><span class="teal">▼ XQRS / 修订</span><label class="violet"><input type="checkbox" id="gqrs" checked> ◆ GQRS</label>
+<button id="prev" aria-label="前十秒">←</button><button id="next" aria-label="后十秒">→</button></div></div>
+<canvas id="ecg" aria-label="10 秒首导联心电，横轴为时间，纵轴为毫伏"></canvas>
+<div class="between"><small id="position">横轴每大格 1 秒，纵轴每大格 0.5 mV</small><small id="beats"></small></div>
+<div class="metrics">
+<div>模型排序分数<strong id="score"></strong></div><div>仅 XQRS / 仅 GQRS<strong id="difference"></strong></div><div>最大 RR 偏差<strong id="rr"></strong></div>
+</div>
+<div class="between"><div class="row"><label><input type="checkbox" id="edit"> 修改标记</label><button id="undo">撤销</button><button id="original">还原自动标记</button></div>
+<div class="row"><small id="revision"></small><button id="history">修订历史</button></div></div>
+<p class="hint" id="help">开启修改后，点击波形添加标记，点击已有标记附近移除。排序分数来自原始检测结果。</p>
+<textarea id="note" rows="2" maxlength="300" placeholder="复核备注（可选，最多 300 字）" aria-label="复核备注"></textarea>
+<div class="between"><small id="status" aria-live="polite"></small><div class="row"><button id="draft">保存为草稿</button><button class="primary" id="done">确认并查看下一段</button></div></div>
+</section></div>
+<section class="block overview"><div class="between"><h2>整条记录</h2><small>深绿色为队列片段，橙色为当前片段</small></div><div id="timeline"></div><div class="between"><small>00:00</small><small id="end"></small></div></section>
+</div>
+<footer>仅供科研与教学，不用于临床诊断。数据保存在本机 SQLite 文件中。模型分数用于安排检查顺序，不能解释为患病概率。</footer>
+</main>
+<dialog id="versions" aria-labelledby="historyTitle">
+<div class="between"><h2 id="historyTitle">修订历史</h2><button id="closeHistory">关闭</button></div>
+<p class="hint">增减数量相对自动标记计算。载入旧版后可继续修改，保存时会新增一个版本。</p>
+<div id="snapshots"></div>
+</dialog>
+</body></html>

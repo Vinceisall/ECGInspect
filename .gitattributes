@@ -1,0 +1,6 @@
+# SHA-256 verification uses exact bytes. Avoid Git checkout line-ending conversion.
+*.py -text
+*.txt -text
+split.json -text
+validation/** -text
+

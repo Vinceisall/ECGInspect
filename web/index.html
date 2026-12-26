@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect v0.2.1 · 心搏复核工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#183444;font:14px/1.55 "Microsoft YaHei",sans-serif;--teal:#087970;--line:#dce5ea;--muted:#5f7584;font-variant-numeric:tabular-nums}
+header{background:#102e3b;color:white}header>div,main{max-width:1460px;margin:auto;padding:0 3.5%}header>div,.row,.between,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between,header>div{justify-content:space-between}.brand{font-size:21px;letter-spacing:-.4px;font-weight:700}.brand small{font-size:14px;font-weight:400;letter-spacing:1px;color:#c2d5dc;padding-left:12px;border-left:1px solid #45616c}
+header>div{padding-block:18px}header span{color:#b9d4db;font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:.5px}h2{font-size:16px}h3{font-size:14px}main{padding-block:24px}
+button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}button,select{background:white;border:1px solid #cad8df;border-radius:7px;padding:7px 12px;cursor:pointer}button:hover,select:hover{background:#eff8f8;border-color:#73b9b2}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button.primary:hover{background:#065c55}
+small,.muted,footer{color:var(--muted);font-size:13px}select{font-weight:500;margin-left:5px}label{white-space:nowrap}
+.grid{display:grid;grid-template-columns:255px minmax(0,1fr);gap:18px;margin:20px 0;align-items:start}
+section,aside{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 5px #14384304}
+.pad{padding:19px 21px}.divider{border-bottom:1px solid var(--line)}.list{max-height:515px;overflow:auto;padding:7px}.item{display:grid;grid-template-columns:25px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid transparent;padding:10px 9px;margin:2px 0}.item.active{background:#e6f5f2;border-color:#95cfc4;color:#006960}.item b{font:600 15px Consolas,monospace}.item span{color:#4f6774;font-size:12px}.item i{font-style:normal;font-size:12px;color:#057267}
+.labels{display:flex;gap:15px;align-items:center;flex-wrap:wrap}.labels label{display:flex;gap:3px;align-items:center;font-size:13px}.labels b{font-size:11px}
+canvas{width:100%;height:clamp(235px,30vh,335px);display:block;touch-action:pan-y}canvas.edit{cursor:crosshair}
+#caption{min-height:30px;font-size:13px;color:var(--muted)}#time{font:600 22px Consolas,monospace;letter-spacing:-.6px}
+#timeline{display:flex;height:42px;gap:1px;align-items:end;margin-top:10px;cursor:pointer;position:relative}#timeline i{flex:1;min-width:0;background:#a6d9d4;border-radius:1px}#timeline .selected{background:#05776f}#timeline .now{background:#cc6018;min-height:90%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 0}.stats>div{background:#f3f7f9;border-radius:8px;padding:10px 15px}.stats strong{display:block;font-size:19px;font-weight:600}
+#guide{font-size:13px;color:var(--muted);min-height:22px;margin-top:8px}#guide.warn{color:#a94d10}
+#bars{display:grid;gap:10px;margin:16px 0 8px}.metric{display:grid;grid-template-columns:125px minmax(70px,1fr) 70px;align-items:center;gap:10px}.track{background:#edf2f5;height:10px;border-radius:4px;overflow:hidden}.track div{height:100%;background:#91a9ba}.metric:first-child .track div{background:var(--teal)}.metric b{text-align:right}footer{margin-top:15px}a{color:var(--teal)}
+@media(max-width:910px){.grid{grid-template-columns:1fr}aside{order:2}.list{max-height:210px}.brand small{display:none}.pad{padding:15px}.stats>div{padding:9px}.stats strong{font-size:16px}.row{gap:8px}#time{font-size:19px}.metric{grid-template-columns:102px 1fr 58px}canvas{height:250px}}
+[hidden]{display:none!important}
+.switcher{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-12px 0 12px;padding:12px 0;position:sticky;top:0;z-index:5;background:#f3f6f8}
+.switcher button{border:1px solid var(--teal);background:white;color:#056a62;font-weight:600;min-height:42px;padding:8px 16px}
+.switcher button:hover{background:#d7eeeb}
+.switcher [aria-pressed=true],.switcher [aria-pressed=true]:hover{background:var(--teal);color:white}
+.switcher small{margin-left:auto;font-family:Consolas,monospace;color:#405e6c}
+#batchCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:18px}
+#batchCards button{text-align:left;border-radius:12px;padding:16px 18px;display:grid;gap:6px}
+#batchCards button[aria-pressed=true]{border-color:#087970;box-shadow:inset 0 0 0 1px #087970;background:#edf9f6}
+#batchCards strong{font-size:27px;letter-spacing:-.7px}
+#batchCards .track div{background:#087970}
+#batchCards b{font-size:15px}
+#batchCards small{font-size:13px}
+#batchCards .muted{font-size:12px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;margin:12px 0}
+td,th{padding:10px 9px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:#4e6975;background:#f4f8fa;font-weight:500}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.quota{display:flex;align-items:center;gap:12px}.quota .track{width:clamp(60px,15vw,220px);position:relative}
+.quota .track div{background:#20897d}.quota .track:after{content:"";position:absolute;left:25%;width:2px;top:0;bottom:0;background:#263746}
+.gain{color:#006e5e}.loss{color:#ac401c}.strip{padding:12px 15px;background:#e9f1f5;border-radius:9px;margin-bottom:13px}
+#batchNote{line-height:1.8}#scope{font-size:13px}#batchCards strong+small{color:#385668}
+@media(max-width:730px){#batchCards{grid-template-columns:1fr;gap:8px}#batchCards button{padding:12px;grid-template-columns:1fr auto;align-items:center}#batchCards strong{font-size:21px}#batchCards .track,#batchCards small{grid-column:1/-1}}
+</style></head>
+<body>
+<header><div><div class="brand"><svg width="38" height="32" viewBox="0 0 38 32" aria-hidden="true"><path d="M1 17H9L14 5L20 28L25 11L29 17H37" stroke="#67e1c6" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>ECGInspect <small>心搏复核工作台</small></div><span>MIT-BIH · 离线教学演示　/　不用于临床诊断</span></div></header>
+<main>
+<nav class="switcher" aria-label="工作区"><button id="singleTab" aria-pressed="true">单条复核</button><button id="batchTab" aria-pressed="false">批量调度实验</button><small>v0.2.1</small></nav>
+<div id="batchView" hidden>
+<div class="between"><div><h1>同样复核 504 段，怎样分配？</h1><p class="muted">28 条记录分成 5 批 · 按受试者分组验证 · 同批共用一个模型 · 每段 10 秒</p></div><small>开发集 / 第一版融合模型</small></div>
+<div id="batchCards" aria-label="选择分配方式"></div>
+<section class="pad"><div class="between"><h2 id="detailTitle"></h2><label>查看批次<select id="batchFilter"><option value="all">全部记录</option><option value="1" selected>第 1 批</option><option value="2">第 2 批</option><option value="3">第 3 批</option><option value="4">第 4 批</option><option value="5">第 5 批</option></select></label></div>
+<p class="muted" id="scope" aria-live="polite"></p>
+<div class="tableWrap"><table><thead><tr><th>记录</th><th>复核片段数 · 竖线为 18 段</th><th>覆盖 / 错误总数</th><th>比固定方案多覆盖</th><th>查看</th></tr></thead><tbody id="allocation"></tbody></table></div>
+<div id="batchNote" class="muted"></div></section>
+<p class="muted" style="margin-top:12px">上方三项为五批合计，切换批次只筛选下表。批量实验使用五折分组，单条实验使用按人留一，二者的模型和队列会有差异。覆盖次数按原始标注统计，不代表人工实际纠正次数。</p>
+</div>
+<div id="singleView">
+<div id="batchReturn" hidden class="between strip"><b id="batchLabel"></b><button id="goBack">返回批量调度</button></div>
+<div class="between"><div><h1>动态心电复核</h1><p class="muted" id="meta"></p></div>
+<div class="row">
+<label>记录<select id="rid"></select></label>
+<label>排序<select id="method"><option value="fusion">第一版融合</option><option value="direction">分歧方向模型</option><option value="extended">完整候选模型</option><option value="ratio">分歧比例</option><option value="ratio_local">分歧比例与局部间隔</option><option value="disagreement">分歧次数</option><option value="rr">心搏间隔偏差</option></select></label>
+<label>复核比例<select id="budget"><option>5%</option><option selected>10%</option><option>20%</option><option>30%</option></select></label>
+</div></div>
+<div class="grid">
+<aside><div class="pad divider"><div class="between"><h2>优先复核队列</h2><small id="progress"></small></div><p class="muted" id="queueInfo"></p></div><div class="list" id="queue"></div>
+<div class="pad"><button id="download">导出当前记录的复核结果</button></div></aside>
+<div>
+<section>
+<div class="pad divider between"><div><div class="muted" id="rank"></div><div id="time"></div></div><div class="labels">
+<label><b style="color:#087970">▼</b> XQRS / 修订</label>
+<label><input type="checkbox" id="secondary" checked><b style="color:#5965b6">◆</b> GQRS</label>
+<label><input type="checkbox" id="reference"><b style="color:#bd5815">▲</b> 专家标注</label></div></div>
+<div class="pad">
+<canvas id="wave" aria-label="10 秒心电波形，上方为检测标记，下方可显示专家标注"></canvas>
+<div class="between"><span id="caption"></span><div class="row"><button id="prev" aria-label="前一个时间片段">← 前 10 秒</button><button id="next">后 10 秒 →</button></div></div>
+<div class="stats">
+<div><small>仅 XQRS / 仅 GQRS</small><strong id="diff"></strong></div><div><small>最大 RR 间隔偏差</small><strong id="rr"></strong></div><div><small>当前心搏标记</small><strong id="beats"></strong></div>
+</div>
+<div class="between"><div class="row"><label><input type="checkbox" id="edit"> 修改标记</label><button id="undo">撤销</button><button id="restore">还原本段</button></div><button id="done" class="primary">完成并查看下一段</button></div>
+<p id="guide" aria-live="polite"></p>
+</div></section>
+<section style="margin-top:16px" class="pad"><div class="between"><h2>整条记录的优先级</h2><small>深色为队列片段，橙色为当前片段</small></div>
+<div id="timeline" aria-hidden="true"></div><div class="between muted"><span>00:00</span><span>10:00</span><span>20:00</span><span>30:00</span></div>
+<div class="between" style="margin-top:9px"><small>点击时间轴可查看队列外的片段</small><button id="example">查看算法一致时的误检 · 105 / 17:00</button></div>
+</section></div></div>
+<section class="pad" id="singleStats"><div class="between"><h2>开发集验证 · 预期错误覆盖率</h2><small>27 名受试者 · 28 条记录 · 按人留一验证</small></div>
+<div id="bars"></div><p class="muted" id="explain"></p></section>
+</div>
+<footer>数据来自 Moody 与 Mark 的 <a href="https://physionet.org/content/mitdb/1.0.0/" target="_blank" rel="noopener">MIT-BIH Arrhythmia Database v1.0.0</a>（PhysioNet，ODC-By 1.0）。复核操作仅修改本机副本。开发集结果不能推断临床效果。</footer>
+</main><script id="payload" type="application/json">/*DATA*/</script><script>/*SCRIPT*/</script>
+</body></html>

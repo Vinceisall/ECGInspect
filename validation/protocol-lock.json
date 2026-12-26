@@ -1,0 +1,47 @@
+{
+  "utc": "2026-12-26T11:26:18+00:00",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "wfdb": "4.3.0",
+    "pandas": "3.1.2"
+  },
+  "test": [
+    "102",
+    "106",
+    "107",
+    "109",
+    "112",
+    "114",
+    "116",
+    "117",
+    "122",
+    "123",
+    "205",
+    "207",
+    "209",
+    "210",
+    "217",
+    "219",
+    "220",
+    "223",
+    "231",
+    "233"
+  ],
+  "development_refit": true,
+  "files": {
+    "confirm.py": "d603eb4bcc93000346300edf63e20ae82c2d20c2d26189aec7ee0b54dc40b11f",
+    "prepare.py": "a72692ae0afe02e7cebdde5b2014f980097561349746c3da053c2a7706cb2178",
+    "study.py": "a3f7fe5ec7d1ea472c1cd925a9f06bbd0bac35fdcd768f6807d84bb68305256c",
+    "batch.py": "ba2936950679c6c81e6dae2c94891099b3e589ef53884548360005d9bd6078e1",
+    "round2.py": "8ccd93574e6b35333e456c068aa6ba612683fdb3cb0943a203ce1cbe44eadf62",
+    "local_rr.py": "0093ebf512c37446efcb02da4fccdcc3deb18ea98e1282f10a8fbb039d374ff3",
+    "compare.py": "3b7deacd74a7b419b773a9c477cdda188d6e28f3a95da06e117c75038c1bb2e9",
+    "requirements-lock.txt": "2d58036c6d10af405e6790a2e12eca1c2610ae5060e31941cbd33ac3d0aa1acc",
+    "split.json": "0f1a4ebfeaf1098c8100941f4e08958d3a25e2d8deb915291852f2a6912b9b2e",
+    "checksums.txt": "d20c79fa2c9355da59dbeb55eb577885421482faea525dca8f19c7007b2e9298",
+    "validation/plan.md": "6611b24cfcdd2b4046ac7190e4d20ba4a616946d6996e1339e0bbc898dad8cfd",
+    "validation/model.json": "2189db5c8d79b2f4c01f8f3853f3c42e1360ea2ba860ff3fadb56089dc91becc"
+  }
+}

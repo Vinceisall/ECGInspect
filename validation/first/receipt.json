@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-26T11:30:55+00:00",
+  "predictions": "9999f57704e030bd29bddfe3bc9ea29de479dd40f91458d34d9b2e0acb124637",
+  "files": {
+    "audit.csv": "41c0405d94b888b8dd89751b43ad8475427ad6f7771560f6471b8f111068d576",
+    "batch_records.csv": "f6f71d563da5166f327c2912c17b3e908de95bb3cf17deb4b737bdc505c3ac61",
+    "batch_rounds.csv": "bd3f75f3d7ed2aa5b68d4e7c2d58fbe20b8f048c388e77c2241e0d49980e463f",
+    "comparison.json": "e478d503608f774e463b0d8d55b8b0b68232cd23ea581e49b04cfb8bfd061fef",
+    "influence.csv": "2f656c5198e2d85c175580397511d5210d98db8c35cdfebe2be1ca3b4c841fbc",
+    "metrics.csv": "e7647c50a21923b0bb333f2749035aedab1b9b577e36f6bd0e74ba6fb7dfa4d2",
+    "records.csv": "320352631322b30a68a57104298b736a1b3c9548b7d4d6db068d9a9a4bc23ff7",
+    "strata.csv": "b1b528f27e5b108db93f68eb7e3bfd25821481488172d067723210676272090a",
+    "subjects.csv": "3b55fda4bb1211f459cfdd3a93435cb8c385c4c4c6077f1493f94af58367d306",
+    "unmasked_metrics.csv": "7e090440cbb9994406af10fac5b0b43bc4b25c5f317fd4af25171f33b39551b1",
+    "windows.csv": "ad2a581e357cd88fac6e066e87c5d345f188dd2764f97d72b81c1aa5226e5669"
+  }
+}
