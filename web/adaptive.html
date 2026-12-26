@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反馈调度回放 · ECGInspect</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173647;background:#f1f5f7;font:14px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header div{width:min(94%,1180px);margin:auto}header{background:#102e3b;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header div{min-height:59px}header strong{font:700 21px system-ui}header span{color:#b1e2d8}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:16px}p,small,label,.hint{color:#526b79}main{padding:20px 0 40px}section,article{background:white;border:1px solid #d9e4e8;border-radius:13px;padding:18px;margin-top:14px}
+.controls{display:grid;grid-template-columns:1fr .85fr 1.15fr 1.35fr 1fr;gap:14px;margin:15px 0}
+select,button{font:inherit;padding:7px 11px;border:1px solid #bbced6;border-radius:7px;cursor:pointer;color:#173647;background:white}select{display:block;width:100%;margin-top:3px}
+button:hover,button.selected{border-color:#007767;box-shadow:inset 0 0 0 1px #007767}button:disabled{opacity:.4;cursor:default}button.primary{background:#007767;color:white}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metrics div{background:#fff;border-radius:10px;padding:10px 18px;color:#546c78;border:1px solid #d9e4e8}.metrics strong{display:block;color:#153745;font:650 27px system-ui}
+.metrics div:first-child{background:#dff3ed;border-color:#b8ded4}.metrics div:first-child strong,.win,#diff{color:#006d60}.loss,#diff.loss{color:#ac4521}
+.panels{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}.panels article{min-width:0}.scroll{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px;margin:12px 0}
+td,th{text-align:right;padding:9px 6px;border-bottom:1px solid #e6edef}th:first-child{text-align:left;width:103px}thead th{font-weight:500;color:#58717e}.active{background:#e8f7f2}th span,#phase{color:#006c60;font-size:12px;margin-left:6px}.bar{background:#edf2f4;height:5px;border-radius:5px;min-width:60px}.bar i{display:block;background:#007767;height:100%;border-radius:5px}.bar+.bar{margin-top:4px}.bar+.bar i{background:#b97853}
+#choice{color:#006d60;font-weight:600}.hint{font-size:13px}input{width:100%;accent-color:#007767;margin:12px 0}.plot{position:relative;padding:12px 0 0 32px;margin-top:16px}.plot small{position:absolute;left:0;top:3px}svg{width:100%;display:block;overflow:visible}.legend{font-size:12px;color:#9c5938}.legend b{color:#007767;margin-right:12px}#progress{font:bold 17px system-ui}.btns,#batchlist{display:flex;gap:8px;flex-wrap:wrap}#batchlist{margin-top:11px}#batchlist button{font-size:13px}
+footer{margin-top:16px;color:#526b79;font-size:13px}details{margin-top:12px}summary{cursor:pointer;font-weight:600}
+@media(max-width:1000px){.panels{display:block}.controls{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.controls,.metrics{grid-template-columns:1fr 1fr}.metrics div,section,article{padding:10px}.metrics strong{font-size:22px}header span{font-size:12px}}
+</style></head>
+<body><header><div><strong>ECGInspect</strong><span>反馈调度实验　/　公开数据离线回放</span></div></header>
+<main><h1>看完前一段，下一段选哪条记录？</h1>
+<p>两组共用模型和总名额，先给每条记录 9 段。静态保底继续按原分数选段，反馈策略可根据已看结果调整。</p>
+<div class="controls">
+<label>数据库<select id="db"><option value="incart">INCART</option><option value="svdb">SVDB</option><option value="mitdb">MIT-BIH 保留集</option></select></label>
+<label>批次<select id="batch"></select></label>
+<label>比较方案<select id="policy"><option value="posterior">后验均值</option><option value="optimistic">均值加标准差</option><option value="rate">历史反馈率</option><option value="fixed">平均分配</option></select></label>
+<label>反馈条件<select id="noise"><option value="exact">按参考标注反馈</option><option value="miss">随机漏报 30%</option><option value="extra">平均每段误报 0.2 次</option><option value="both">漏报与误报并存</option></select></label>
+<label>单条名额上限<select id="cap"><option>36</option><option>72</option></select></label></div>
+<div class="metrics"><div><span id="label"></span> · 覆盖次数<strong id="hits"></strong></div>
+<div>静态保底 · 覆盖次数<strong id="control"></strong></div><div>覆盖次数差<strong id="diff"></strong></div><div>比较方案 · 收到反馈次数<strong id="signal"></strong></div></div>
+<div class="panels">
+<article><div class="row"><h2>各记录的复核名额</h2><span class="legend"><b>━ 比较方案</b>━ 静态保底</span></div>
+<div class="scroll"><table><thead><tr><th>记录</th><th>已用名额</th><th>段数对照</th><th>反馈</th><th>预测</th><th>倍率</th><th>优先级</th></tr></thead><tbody id="records"></tbody></table></div>
+<p><span id="last"></span><span id="choice"></span></p><p id="explain" class="hint"></p></article>
+<article><div class="row"><h2>累计覆盖错误数</h2><span class="legend"><b>━ <span id="legend"></span></b>┄ 静态保底</span></div>
+<div class="plot"><small id="max"></small><svg id="plot" viewBox="0 0 540 130" role="img" aria-label="已复核各步的累计覆盖曲线"></svg>
+<div class="row hint"><span>0</span><span>保底完成</span><span>全部名额</span></div></div>
+<div class="row"><span id="phase"></span><span id="progress"></span></div>
+<input id="position" type="range" min="0" aria-label="已复核段数">
+<div class="btns"><button id="reset">从头</button><button id="back">上一步</button><button id="next" class="primary">下一段</button><button id="play">自动播放</button><button id="finish">看结局</button></div></article>
+</div>
+<section><div class="row"><h2>首轮各批最终差值</h2><span class="hint">选择批次可从保底完成处回放</span></div>
+<p id="total"></p><div id="batchlist"></div>
+<details><summary>怎样读这组结果</summary>
+<p>覆盖次数按已选片段中的实际漏检和误检计数。反馈次数模拟复核后报告的错误数量，存在漏报或误报时两者可能不同。优先级只使用已选片段的反馈和模型分数。平均分配固定每条 18 段，其他方法遵守单条上限。此页显示首次固定分组，默认展示 INCART 第 8 批的获益案例，可切换第 6 批查看反例。</p>
+<p>INCART 是阶段三新增评价数据，另两库用于补充分析。分组、预测与反馈取自固定的实验输出。参考标注用于回放和计分，结果不代表人工纠正率、耗时或临床效果。</p></details>
+</section><footer>ECGInspect · 数据来源为 PhysioNet 的 INCART、MIT-BIH Arrhythmia Database 和 SVDB。仅供教学研究。</footer></main>
+<script id="dataset" type="application/json">__DATA__</script><script>__APP__</script></body></html>

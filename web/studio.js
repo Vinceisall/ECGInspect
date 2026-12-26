@@ -327,3 +327,9 @@ $("original").onclick=()=>replace([...original()]);
 $("undo").onclick=()=>{if(undo.length){beats=undo.pop();changed();draw()}};
 $("edit").onchange=$("gqrs").onchange=draw;
 window.addEventListener("resize",draw);
+// A previous running service can read the new static files before it has the new route.
+if(window.location.port==="8765"){
+  request("/api/health").then(info=>{
+    if(/^0\.[0-5]\./.test(info.version))$("adaptiveReplay").href="http://127.0.0.1:8766/adaptive";
+  }).catch(()=>{});
+}

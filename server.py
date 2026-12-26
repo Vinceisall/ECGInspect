@@ -5,15 +5,17 @@ from typing import Annotated, Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Path as Param, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from adaptive_demo import render as adaptive_page
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
 from prepare import ROOT, DATA, STEP, DIGEST, DEMO_IDS
 from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
+VERSION = "0.6.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -38,15 +40,15 @@ class Edit(BaseModel):
     note: str = Field(default="",max_length=300)
 
 
-def make_app(filename=None):
-    api = FastAPI(title="ECGInspect Local",version="0.5.0",docs_url=None,redoc_url=None)
+def make_app(filename=None, port=PORT):
+    api = FastAPI(title="ECGInspect Local",version=VERSION,docs_url=None,redoc_url=None)
     store = Library(filename or ROOT/"runtime"/"library.sqlite3")
     guard = threading.Lock()
 
     @api.middleware("http")
     async def local(request: Request, call_next):
         host = request.headers.get("host","")
-        if host not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):
+        if host not in (f"127.0.0.1:{port}", f"localhost:{port}"):
             return JSONResponse({"detail":"请使用本机地址"},400)
         if request.method not in ("GET","HEAD"):
             origin = request.headers.get("origin")
@@ -89,6 +91,10 @@ def make_app(filename=None):
     @api.get("/studio.css")
     def styles():
         return FileResponse(WEB/"studio.css",media_type="text/css")
+
+    @api.get("/adaptive")
+    def adaptive():
+        return HTMLResponse(adaptive_page())
 
     @api.get("/experiment")
     def experiment():
@@ -190,12 +196,12 @@ def make_app(filename=None):
     return api
 
 
-def start(open_browser=False):
+def start(open_browser=False,port=PORT):
     import json
     import webbrowser
     from urllib.request import build_opener, ProxyHandler
 
-    url = f"http://127.0.0.1:{PORT}/"
+    url = f"http://127.0.0.1:{port}/"
     if open_browser:
         try:
             with build_opener(ProxyHandler({})).open(url+"api/health", timeout=1) as r:
@@ -203,9 +209,11 @@ def start(open_browser=False):
         except (OSError, ValueError):
             health = None
         if isinstance(health, dict) and health.get("service") == "ECGInspect":
+            if port == PORT and health.get("version", VERSION) != VERSION:
+                return start(True, PORT+1)
             webbrowser.open(url)
             return
-    server = uvicorn.Server(uvicorn.Config(make_app(),host="127.0.0.1",port=PORT,access_log=False))
+    server = uvicorn.Server(uvicorn.Config(make_app(port=port),host="127.0.0.1",port=port,access_log=False))
     if open_browser:
         def launch():
             import time
@@ -220,4 +228,4 @@ def start(open_browser=False):
 
 if __name__ == "__main__":
     import sys
-    start("--open" in sys.argv)
+    start("--open" in sys.argv, PORT+1 if "--alternate" in sys.argv else PORT)

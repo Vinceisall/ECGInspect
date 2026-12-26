@@ -4,4 +4,5 @@
 split.json -text
 validation/** -text
 external/** -text
+adaptive/** -text
 

@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-26T16:45:30+00:00",
+  "evaluation": "4a71202862097d92e442474ba61a283051c89b272e9d1155944f1daad111747d",
+  "policy": "f9ca24400765aabcddab9f7b7b4186b9d4e9bd6b9c09a1f8425d327af7d0a781",
+  "results": {
+    "rounds.csv": "30a9b25f815868c4d3af2487ea346df81cebee45ca6daea9d3bd63620fc88950",
+    "batches.csv": "172b217a106c7416a495372a3cd5775ee9b8d50b54751006f71a2963beea9f7b",
+    "primary.json": "e9ebcd5f617bf0312eeb31d0a4265752218b0fd97f5f5a223fa5ddcf5206324d",
+    "demo.json": "0613180a283cc0589b15abca2e8a52d2a8bb167c993588e21149d38aba742ae8"
+  }
+}

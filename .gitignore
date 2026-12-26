@@ -6,6 +6,7 @@ __pycache__/
 *.html.local
 ECGInspect.html
 ECGInspect-Batch.html
+ECGInspect-Adaptive.html
 .mpl/
 *.log
 runtime/
