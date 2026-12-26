@@ -3,4 +3,5 @@
 *.txt -text
 split.json -text
 validation/** -text
+external/** -text
 

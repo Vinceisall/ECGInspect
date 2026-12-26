@@ -105,8 +105,17 @@ async function library(){
 $("home").onclick=()=>{if(mayLeave())run(library)};
 $("resume").onclick=()=>{if($("workspace").hidden&&record)run(()=>task?openSchedule(task.id):loadRecord(record.id))};
 $("reload").onclick=()=>run(library);
-const value=(row,method)=>method==="diff"?row.only_x+row.only_g:method==="time"?-row.index:row[method];
-const byMethod=(data,m)=>data.segments.map(r=>r.index).sort((a,b)=>value(data.segments[b],m)-value(data.segments[a],m)||a-b);
+const ratioMode=m=>m==="ratio"||m==="hybrid";
+function value(row,method){
+  const diff=row.only_x+row.only_g;
+  if(ratioMode(method))return diff/Math.max(1,row.primary.length+row.secondary.length);
+  return method==="diff"?diff:method==="time"?-row.index:row[method];
+}
+function byMethod(data,m){
+  const rows=data.segments;
+  return rows.map(r=>r.index).sort((a,b)=>value(rows[b],m)-value(rows[a],m)||
+    (m==="hybrid"?rows[b].score-rows[a].score:0)||a-b);
+}
 function plan(data,m,b){
   const sorted=byMethod(data,m), selected=sorted.slice(0,Math.ceil(data.windows*parseInt(b,10)/100));
   return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]];
@@ -161,6 +170,7 @@ function render(){
   const s=record.segments[index];
   $("pageNav").hidden=true;
   $("queueHeading").textContent=task?"记录 / 起始时间":"起始时间";
+  $("queueComparison").hidden=true;
   if(task)renderTaskQueue();
   else renderSingleQueue();
   renderSignal(s);
@@ -169,13 +179,21 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=queue.length;$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent={score:"模型分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  const added=new Set();
+  if(sort==="score"||ratioMode(sort)){
+    const baseline=new Set(byMethod(record,"ratio").slice(0,queue.length));
+    queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
+    $("queueComparison").hidden=false;
+    $("queueComparison").textContent=sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+      (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
+  }
   $("queue").replaceChildren();
   queue.forEach(i=>{
     const b=btn("",()=>navigate(i)), v=value(record.segments[i],sort);
     b.className="entry";b.toggleAttribute("aria-current",i===index);
-    b.append(text("b",clock(i*10)),text("em",state(i)?.done?"已确认":state(i)?"草稿":""),
-      text("span",sort==="score"?v.toFixed(3):sort==="time"?i+1:v));
+    b.append(text("b",clock(i*10)),text("em",(added.has(i)?"换入 ":"")+(state(i)?.done?"已确认":state(i)?"草稿":"")),
+      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":sort==="score"?v.toFixed(3):sort==="time"?i+1:v));
     $("queue").append(b);
   });
   scrollToCurrent();

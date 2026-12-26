@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><div class="width nav">
-<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.4</small></div>
+<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.5</small></div>
 <nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a></nav>
 <span class="local">●　仅本机运行</span></div></header>
 <main class="width">
@@ -64,13 +64,14 @@
 <div id="orderBar" class="row" hidden><label>查看顺序 <select id="visitOrder"><option value="score">全批分数优先</option><option value="triples">同记录每组 3 段</option><option value="record">逐条记录完成</option></select></label>
 <small id="switchInfo"></small></div>
 <div class="between title"><div><h1 id="recordTitle"></h1><p id="recordInfo"></p></div>
-<div class="row"><label id="sortLabel">排序依据 <select id="sort"><option value="score">融合模型</option><option value="diff">算法分歧次数</option><option value="rr_ms">最大 RR 偏差</option><option value="time">按时间</option></select></label>
+<div class="row"><label id="sortLabel">排序依据 <select id="sort"><option value="score">融合模型</option><option value="ratio">分歧比例</option><option value="hybrid">分歧比例 · 同分看模型</option><option value="diff">算法分歧次数</option><option value="rr_ms">最大 RR 偏差</option><option value="time">按时间</option></select></label>
 <label id="budgetLabel">复核比例 <select id="budget"><option>5%</option><option selected>10%</option><option>20%</option><option>30%</option><option>100%</option></select></label>
 <a id="export" class="btn" download>导出 JSON</a></div></div>
 <p class="hint" id="training"></p>
 <div class="workspace">
 <aside><div class="block border"><div class="between"><h2>复核队列</h2><b id="count"></b></div>
 <progress value="0" max="1" id="progress"></progress>
+<p class="hint" id="queueComparison" hidden></p>
 <div class="between"><small id="queueHeading">起始时间</small><small id="col">模型分数</small></div></div>
 <div id="queue"></div><div class="between" id="pageNav" hidden><button id="earlier">上一页</button><small id="pageNumber"></small><button id="later">下一页</button></div></aside>
 <section class="block" id="editor">

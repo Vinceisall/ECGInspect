@@ -87,6 +87,19 @@ test("Budget rounds up, ties sort by time and confirmed segments are skipped",as
   assert.deepEqual([...p[1]],[0,1]);
   assert.equal(p[2],1);
 });
+test("Ratio precedes model score, then time resolves residual ties", async()=>{
+  const {read}=await app();
+  const rows=[segment(0),segment(1),segment(2),segment(3)];
+  rows[0].primary=[];rows[0].only_x=0;rows[0].score=100;
+  rows[1].primary=[1,2];rows[1].secondary=[1];rows[1].score=9;
+  rows[2].primary=[1,2];rows[2].secondary=[1];rows[2].score=10;
+  const data=JSON.stringify({segments:rows});
+  assert.deepEqual([...read("byMethod("+data+",'ratio')")],[3,1,2,0]);
+  assert.deepEqual([...read("byMethod("+data+",'hybrid')")],[3,2,1,0]);
+  assert.deepEqual([...read("byMethod("+data+",'score')")],[0,2,1,3]);
+  const ids=[...web("studio.html").matchAll(/ id="(\w+)"/g)].map(m=>m[1]);
+  assert.equal(ids.length,new Set(ids).size);
+});
 test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{
   const {ui,calls,read}=await app("?view=batch");
   assert.equal(ui.planner.hidden,false);

@@ -39,7 +39,7 @@ class Edit(BaseModel):
 
 
 def make_app(filename=None):
-    api = FastAPI(title="ECGInspect Local",version="0.4.0",docs_url=None,redoc_url=None)
+    api = FastAPI(title="ECGInspect Local",version="0.5.0",docs_url=None,redoc_url=None)
     store = Library(filename or ROOT/"runtime"/"library.sqlite3")
     guard = threading.Lock()
 
