@@ -100,6 +100,10 @@ class Api(unittest.IsolatedAsyncioTestCase):
         rid=(await self.upload()).json()["id"]
         root=f"/api/records/{rid}"
         before=(await self.client.get(root+"/wave-scores")).json()
+        ensemble=(await self.client.get(root+"/deep-scores")).json()
+        self.assertEqual(np.asarray(ensemble["members"]).shape,(5,6))
+        self.assertTrue(ensemble["fallback"])
+        np.testing.assert_allclose(np.std(ensemble["members"],axis=0),ensemble["deep"])
         values=np.asarray(before["bins"])
         risk=before["risk"]
         self.assertTrue(risk["fallback"])
@@ -119,6 +123,7 @@ class Api(unittest.IsolatedAsyncioTestCase):
         answer=await self.client.put(root+"/windows/0",json={"revision":0,"beats":[300],"done":True})
         self.assertEqual(answer.status_code,200)
         self.assertEqual((await self.client.get(root+"/wave-scores")).json(),before)
+        self.assertEqual((await self.client.get(root+"/deep-scores")).json(),ensemble)
 
     async def test_duplicate(self):
         first=await self.upload()

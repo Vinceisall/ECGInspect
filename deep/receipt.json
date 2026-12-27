@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-27T13:33:23+00:00",
+  "lock": "298784af210e66505ed3b035691dfd129ce40202e5ec84f32be05091e070579a",
+  "scorer": "82e2516b807d2fc5323236a79dba993b117c3e369a601b8f91a486cb5ac5f9ee",
+  "results": {
+    "blocks.csv": "3057403d9cb4c9df6ab38ce4c79f63ac51cf96894ede968eeadd58aa6541d0f1",
+    "selections.csv": "81b8b30aed5099437d77e67447f6f60b71aaad065281700e8f88b171eb49c4ba",
+    "misses.csv": "10488447dc40d82b3cb80424c8757caea02d0b9e753f72660be6fdf35bbb88a4",
+    "summary.json": "91bb30e84a4a0cb4a7aa59663a886dcfe3c89ff54b1990caead75b59e2ed8bcf"
+  }
+}

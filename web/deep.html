@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 深度集成实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#183850;font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.wrap,main{width:min(94%,1090px);margin:auto}header{background:#112e43;color:white;padding:26px 0 34px}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+small{color:#86dece;letter-spacing:1.4px}h1,h2,h3,p{margin:5px 0 12px}h1{font-size:clamp(25px,4vw,35px)}h2{font-size:21px}h3{font-size:17px}p,footer{color:#486173}header p{color:#c9dfeb;margin:0}
+section{background:white;border:1px solid #dce5ec;border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,26px)}
+select{font:inherit;padding:7px;color:#163b50;border:1px solid #a8bec8;border-radius:6px;background:white}
+#shares{display:flex;height:16px;border-radius:6px;overflow:hidden}
+.net{background:#126d80}.head{background:#e69739}.inter{background:#805cb4}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin:8px 0 18px}.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.result{background:#eaf7f5;border-left:4px solid #137967;color:#175b54;padding:12px 15px;margin:12px 0}
+.scroll{overflow:auto;max-height:355px}table{min-width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}
+td,th{border-bottom:1px solid #e6edf1;padding:7px 11px}td:first-child,th:first-child{text-align:left}
+th{background:#f3f6f9;font-weight:500;position:sticky;top:0;z-index:1}tr:hover{background:#f7fafb}
+.em{color:#096958;font-weight:bold}.bar{position:relative;min-width:160px;text-align:right;isolation:isolate}
+.bar i{position:absolute;inset:0 auto 0 0;z-index:-1;background:#deecf4;border-radius:4px}.em .bar i{background:#b7e7de}
+#values{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+#values div{padding:10px;border:1px solid #daebee;border-radius:7px;color:#426674}#values b{display:block;color:#164b64;font-size:18px}
+.warn{background:#fff4e8;color:#854419;padding:11px 15px;margin:12px 0}
+summary{cursor:pointer;color:#016a66}footer{margin-bottom:38px}
+</style>
+<header><div class="wrap"><small>ECGInspect　/　08　深度集成与核查</small>
+<div class="row"><h1>五个网络，哪些片段意见不一？</h1>
+<label>数据集　<select id="db"><option value="st">长程 ST · 80 人</option><option value="long">MIT-BIH 长程 · 7 条</option></select></label></div>
+<p id="scope"></p></div></header>
+<main>
+<section>
+<h2>01　波动来自哪里？</h2>
+<p>五次独立训练使用同一批数据。每个网络各通过 128 个校正层，每段共 640 个输出。对各段的方差分量分别求和，再除以总和。</p>
+<div id="shares"></div><div class="legend" id="legend"></div>
+<p>这些比例只描述给定模型间的波动。共享训练数据或相同输入造成的偏差，可能被所有网络忽略。</p>
+</section>
+<section>
+<div class="row"><h2>02　同样的名额能查到多少偏差？</h2><label>每半小时核查 <select id="budget"><option value="5">5% · 9 段</option><option value="10" selected>10% · 18 段</option><option value="20">20% · 36 段</option><option value="30">30% · 54 段</option></select></label></div>
+<p>所有策略都用同一交叉均值估计检测错误数。用这个估计值与参考计数差的绝对值衡量预测偏差。比较入选片段累积的偏差占比，同时列出它们包含的实际检测错误。</p>
+<div class="scroll"><table><thead><tr><th>优先核查依据</th><th>捕获的绝对偏差占比</th><th>覆盖错误次数</th><th>错误覆盖率</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="result" id="main"></div><p id="note"></p>
+<details><summary>逐块核对 · 按分歧相对上一版的变化排列</summary>
+<div class="scroll"><table><thead><tr><th>记录 / 起始分钟</th><th>校正层（旧）</th><th>网络分歧</th><th>偏差量之差</th><th>覆盖次数变化</th></tr></thead><tbody id="blocks"></tbody></table></div></details>
+</section>
+<section>
+<h2>03　分歧不高，预测却相差很远</h2>
+<p>固定 10% 预算。每块取一段未被网络分歧选中且绝对偏差最大的有效片段。默认展示全库偏差最大的案例。</p>
+<label>记录与块起点　<select id="case"></select></label>
+<div id="caseSummary" class="warn"></div>
+<div id="values"></div><p id="gap"></p>
+</section>
+<section>
+<div class="row"><h2>04　计数准确度与参考间隙</h2>
+<label>排除参考间隙超过 <select id="limit"><option value="10">10 秒 · 原方案</option><option value="5">5 秒 · 事后核查</option><option value="3">3 秒 · 事后核查</option></select></label></div>
+<p>本节单独切换评价范围，队列固定为 10%，失效名额不补位。间隙可能代表真实长间隔，也可能缺少参考标记。删去它会改变样本组成。</p>
+<p id="eligible"></p>
+<div class="scroll"><table><thead><tr><th>点预测</th><th>每段平均绝对误差</th><th>有错误段的平均绝对误差</th><th>按该分数覆盖次数</th></tr></thead><tbody id="mae"></tbody></table></div>
+<div class="result" id="accuracy"></div>
+<p id="sensitivity"></p>
+</section>
+<footer>ECGInspect v0.11　·　全部结果来自已记录的后续时段。主比较为长程 ST 库 10% 预算，相同受试者或同一条记录作为一组重抽样。仅供算法研究，无临床分级含义。</footer>
+</main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const pct=x=>(100*x).toFixed(2)+"%";
+const points=x=>(x>0?"+":"")+(100*x).toFixed(2);
+const fmt=x=>Number(x).toFixed(5);
+const label=r=>r.record+" / "+r.block*30+" 分钟";
+const row=(v,em=false)=>'<tr class="'+(em?"em":"")+'">'+v.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const comparison=r=>points(r.delta)+" 个百分点，95% 区间 ["+r.ci.map(points).join(", ")+"]";
+const names={previous:"上一版 · 单网校正层分歧",deep:"本版 · 网络分歧",head:"跨网络的校正层分歧",joint:"全部模型的总分歧",raw_sd:"未校正的网络分歧",center:"交叉均值",single:"原单网计数",average:"五网平均计数",random:"均匀随机期望"};
+let cases=[];
+function showCase(){
+ const r=cases[+$("case").value],sec=r.segment*10;
+ $("caseSummary").textContent=r.record+" · 块内 "+Math.floor(sec/60)+" 分 "+sec%60+" 秒起，参考对照得到 "+r.actual+" 次错误，交叉均值 "+fmt(r.center)+" 次。分歧排名第 "+r.rank+" / 180，未进入前 18 段。";
+ $("values").innerHTML=[1,2,3,4,5].map(k=>"<div>"+(k===1?"原网络":"重训 "+(k-1))+"<b>"+fmt(r["net"+k])+"</b></div>").join("");
+ const s=data.sensitivity.find(t=>t.record===r.record&&t.cohort===r.cohort&&t.block===r.block&&t.limit==="10");
+ $("gap").textContent="五网校正均值的标准差为 "+fmt(r.deep)+"。与该段相交的最长参考心搏间隙为 "+Number(s.gap).toFixed(2)+" 秒。间隙较长时，参考计数本身也需要核查。";
+}
+function audit(){
+ const limit=$("limit").value,r=data.audit[$("db").value][limit];
+ $("eligible").textContent="有效 "+r.valid+" 段，其中 "+r.active+" 段出现检测错误，共 "+r.actual+" 次。";
+ $("mae").innerHTML=Object.entries({original:"原单网",average:"五网平均",old:"上一版自适应点预测",one:"单网 × 128 校正层均值",center:"五网 × 128 校正层均值"}).map(([k,name])=>row([name,fmt(r[k].mae),fmt(r[k].nonzero),r[k].hits],k==="center")).join("");
+ $("accuracy").textContent="相比上一版自适应点预测，交叉均值每段平均绝对误差减少 "+fmt(r.vs_old.delta)+" 次，分组重抽样 95% 区间 ["+r.vs_old.ci.map(fmt).join(", ")+"]。";
+ $("sensitivity").textContent="网络分歧相对旧校正层的偏差捕获占比变化为 "+comparison(r.vs_previous)+"。最大未入选偏差为 "+fmt(r.largest.missed)+" 次。";
+}
+function budget(){
+ const db=$("db").value,b=$("budget").value,s=data.summary[db],r=s[b];
+ $("scores").innerHTML=Object.entries(names).map(([k,title])=>{
+  const m=r.methods[k];return row([title,'<div class="bar"><i style="width:'+pct(m.capture)+'"></i>'+pct(m.capture)+'</div>',k==="random"?m.hits.toFixed(1):m.hits,pct(m.hits/s.actual)],k==="deep");
+ }).join("");
+ $("main").textContent="网络分歧比上一版校正层分歧的偏差捕获占比变化为 "+comparison(r.vs_previous)+"。相比直接按交叉均值排序，变化为 "+comparison(r.vs_center)+"。";
+ $("note").textContent="相对旧校正层，"+r.vs_previous.positive+" 组增加，"+r.vs_previous.negative+" 组减少。剔除任一组后，整体差值范围为 "+r.vs_previous.leave.map(points).join(" 至 ")+" 个百分点。";
+ const diff=t=>t.captured_deep-t.captured_previous;
+ $("blocks").innerHTML=data.selections.filter(t=>t.cohort===db&&t.budget===b).sort((a,b)=>diff(b)-diff(a)).map(t=>row([label(t),fmt(t.captured_previous),fmt(t.captured_deep),fmt(diff(t)),t.hits_deep-t.hits_previous])).join("");
+}
+function render(){
+ const db=$("db").value,s=data.summary[db];
+ $("scope").textContent=(db==="st"?"每人首条记录第 180–210 分钟":"第 13–19 小时内的完整半小时块")+" · "+s.blocks+" 块 · "+s.valid+" 个有效片段 · "+s.actual+" 次检测错误";
+ const parts=[["deep","网络","net"],["head","校正层","head"],["interaction","交互","inter"]];
+ $("shares").innerHTML=parts.map(([k,l,c])=>'<div class="'+c+'" style="width:'+pct(s.variance[k])+'"></div>').join("");
+ $("legend").innerHTML=parts.map(([k,l,c])=>'<span><i class="'+c+'"></i>'+l+" "+pct(s.variance[k])+"</span>").join("");
+ cases=data.misses.filter(x=>x.cohort===db).sort((a,b)=>b.residual-a.residual);
+ $("case").innerHTML=cases.map((r,i)=>'<option value="'+i+'">'+label(r)+"</option>").join("");
+ $("case").value="0";showCase();audit();budget();
+}
+$("db").onchange=render;$("budget").onchange=budget;$("case").onchange=showCase;$("limit").onchange=audit;render();
+</script>
+</html>

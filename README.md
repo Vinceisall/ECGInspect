@@ -1,6 +1,14 @@
 # ECGInspect · 心电信号智能复核系统
 
-**本地工作台 v0.10 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+**本地工作台 v0.11 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+
+## 深度集成与模型核查
+
+打开单条记录，从“排序依据”选择“深度集成 · 五网平均”“深度集成 · 校正计数”或“深度集成 · 网络分歧”。前两种按预计检测错误数排序，第三种帮助检查模型自身可能失准的位置。页面显示五个独立训练网络的校正结果、分歧排名及网络、校正层和交互项的方差占比。只有选择深度集成时才加载五网推理，默认排序不变。模型之间高度一致时仍可能一起预测错误。
+
+顶部“深度集成实验”可切换两个数据库、复核预算和参考间隙上限。运行 `python deep_demo.py` 可生成不需要联网的 ECGInspect-Deep.html。
+
+在后续 153 个半小时块，五网平均相对原单网的计数平均绝对误差在长程 ST 与 MIT-BIH 长程库分别下降 10.75% 和 17.09%。主预算每块选 18 段，按网络分歧选段相对原网校正层分歧的偏差捕获占比变化为 +1.30 和 −1.40 个百分点，两库的配对区间均包含零。[方案与结果](deep/README.md) · [复核明细](deep/selections.csv) · [事后敏感性分析](deep/sensitivity.csv)
 
 ## 不确定性估计与风险感知决策
 
@@ -101,7 +109,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe build.py
 ```
 
-默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
+默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
 
 ## 工程结构
 

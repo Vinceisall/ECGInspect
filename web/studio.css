@@ -87,6 +87,14 @@ dialog::backdrop{background:#102e3b70}
 #countPanel{border:1px solid #c6dedc;background:#f4faf9;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
 #countPanel summary{cursor:pointer;color:#14675f;font-weight:600}
 #countPanel .between{margin-top:8px;flex-wrap:wrap}
+.nav{gap:14px;padding-block:6px}nav{gap:5px}nav button,nav a{padding-inline:10px}
+#deepPanel{padding:12px 15px;color:#173b53;background:#f0f6fa;border-left:4px solid #267b91;border-radius:6px;margin:10px 0}
+#deepMembers{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+#deepMembers div{background:white;border-radius:5px;padding:5px 2px;text-align:center}
+#deepMembers b{display:block;font:600 15px Consolas,monospace}
+#deepBar{height:7px;display:flex;border-radius:4px;overflow:hidden;margin:10px 0 6px}
+#deepBar span{background:#126e82}#deepBar span:nth-child(2){background:#e09736}#deepBar span:last-child{background:#805db2}
+@media(max-width:530px){#deepMembers{grid-template-columns:repeat(3,1fr)}}
 #riskPanel{padding:12px;margin:10px 0;border-left:4px solid #31619a;background:#edf5fc;color:#203e62;border-radius:6px;line-height:1.7}
 #riskPanel .between,#riskPanel .row{flex-wrap:wrap}
 #riskPairs{max-height:180px;overflow:auto;font-size:14px}

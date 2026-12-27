@@ -38,6 +38,10 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
+      if(url==="/api/records/1/deep-scores")return result({
+        bins:[3,2,1].map(n=>[Array.from({length:10},(_,j)=>j===7?n:0),Array(10).fill(0)]),
+        members:[1,2,3,4,5].map(x=>[x,1,2]),deep:[Math.sqrt(2),0,0],center:[3,1,2],average:[3,2,1],
+        joint:[Math.sqrt(2),0,0],head:[0,0,0],interaction:[0,0,0]});
       if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",
         risk:{plans:{10:{order:[0,2,1],accepted:0,k:1,pairs:[{incoming:1,outgoing:0,votes:112,lower:-.04,accepted:false}]}},
           boot:128,bounds:[[1,3],[1,2],[0,2]],interval:null},transfer:{windows:[3,2,1],total:6,anchors:28,rr_ms:750,consistency:.9},calibration:{raw:9,estimate:6,windows:[3,1,2]},
@@ -134,6 +138,25 @@ test("CNN highlights the peak second and reuses cached predictions",async()=>{
   assert.equal(ui.riskPairs.children.length,1);
   assert.deepEqual([...read("order")],[0,2,1]);
   assert.equal(calls.filter(r=>r.url.endsWith("/wave-scores")).length,1);
+});
+test("Deep scoring loads once, reorders and restores original second bins",async()=>{
+  const {ui,read,calls}=await app();
+  await read("loadRecord(1)");
+  ui.sort.value="deep";ui.budget.value="10%";ui.sort.onchange();await flush();
+  assert.equal(ui.deepPanel.hidden,false);
+  assert.equal(ui.deepMembers.children.length,5);
+  assert.match(ui.deepNote.textContent,/网络 100.0%/);
+  assert.match(ui.peakSecond.textContent,/00:07/);
+  assert.deepEqual([...read("order")],[0,1,2]);
+  ui.sort.value="center";ui.sort.onchange();await flush();
+  assert.deepEqual([...read("order")],[0,2,1]);
+  ui.sort.value="average";ui.sort.onchange();await flush();
+  assert.equal(ui.score.textContent,"3.000");
+  assert.deepEqual([...read("order")],[0,1,2]);
+  assert.equal(calls.filter(r=>r.url.endsWith("deep-scores")).length,1);
+  ui.sort.value="cnn";ui.sort.onchange();await flush();
+  assert.equal(ui.deepPanel.hidden,true);
+  assert.match(ui.peakSecond.textContent,/00:04/);
 });
 test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{
   const {ui,calls,read}=await app("?view=batch");

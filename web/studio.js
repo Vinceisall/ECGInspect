@@ -122,9 +122,50 @@ function plan(data,m,b){
   return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]];
 }
 const sumRates=arr=>arr.reduce((a,b)=>a+b,0);
-const waveMode=m=>m==="cnn"||m==="transfer"||m==="risk";
+const deepMode=m=>m==="deep"||m==="center"||m==="average";
+const waveMode=m=>deepMode(m)||m==="cnn"||m==="transfer"||m==="risk";
+async function attachDeep(data){
+  if(data.ensemble)return;
+  const d=await request("/api/records/"+data.id+"/deep-scores");
+  if(d.members?.length!==5||d.bins?.length!==data.windows||
+     ![...d.members,d.deep,d.head,d.center,d.interaction,d.joint,d.average].every(a=>a?.length===data.windows))
+    throw Error("深度集成结果不完整，请打开 v0.11 工作台");
+  data.ensemble=d;
+  data.segments.forEach((s,i)=>{
+    s.center=d.center[i];s.deep=d.deep[i];
+    const bins=d.bins[i],seconds=bins[0].map((v,j)=>v+bins[1][j]);
+    s.average=d.average[i];
+    s.ensemble={bins,seconds,peak:seconds.indexOf(Math.max(...seconds))};
+  });
+}
+function renderDeep(s){
+  const d=record.ensemble,i=s.index;
+  $("deepTotal").textContent="交叉均值 "+s.center.toFixed(4)+" 次 · 网络标准差 "+s.deep.toPrecision(3);
+  $("deepRank").textContent="校正计数排名 "+(byMethod(record,"center").indexOf(i)+1)+" · 分歧排名 "+(byMethod(record,"deep").indexOf(i)+1);
+  $("deepMembers").replaceChildren();
+  d.members.forEach((v,k)=>{
+    const item=text("div","");
+    item.append(text("small",k===0?"原网络":"重训 "+k),text("b",v[i].toFixed(4)));
+    $("deepMembers").append(item);
+  });
+  const total=d.joint[i]**2;
+  $("deepShares").hidden=d.fallback||!total;
+  $("deepBar").replaceChildren();
+  if(d.fallback||!total){
+    $("deepNote").textContent=d.fallback?"模板证据不足，各网络采用保守校准，暂停解释校正层作用。":"该片段未测得模型间波动。";
+    return;
+  }
+  const labels=["网络","校正层","交互项"];
+  $("deepNote").textContent="本段方差构成　"+["deep","head","interaction"].map((k,j)=>{
+    const pct=100*d[k][i]**2/total;
+    const bar=text("span","");bar.style.width=pct+"%";bar.title=labels[j]+" "+pct.toFixed(2)+"%";
+    $("deepBar").append(bar);
+    return labels[j]+" "+pct.toFixed(1)+"%";
+  }).join("　");
+}
 async function attachWave(data,method){
   if(!waveMode(method))return;
+  if(deepMode(method))return attachDeep(data);
   function checkRisk(source){
     if(method==="risk"&&(!source.risk||!source.transfer))throw Error("请启动 v0.10 工作台并打开新版本的地址");
   }
@@ -213,13 +254,13 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=queue.length;$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
   if(sort==="score"||waveMode(sort)||ratioMode(sort)){
-    const baseline=new Set(byMethod(record,["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
+    const baseline=new Set(byMethod(record,deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
-    $("queueComparison").textContent=["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+    $("queueComparison").textContent=deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
       (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
   }
   $("queue").replaceChildren();
@@ -261,11 +302,14 @@ function renderSignal(s){
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
   const cnn=!task&&waveMode(sort),key=cnn?sort:"score";
-  $("modelLabel").textContent=cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
+  const deep=cnn&&deepMode(sort),view=deep?s.ensemble:s;
+  $("deepPanel").hidden=!deep;
+  if(deep)renderDeep(s);
+  $("modelLabel").textContent=deep?({deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
-    $("peakSecond").textContent="建议核对 "+clock(index*10+s.peak)+" – "+clock(index*10+s.peak+1);
-    $("headCounts").textContent="本段预测　漏检 "+sumRates(s.bins[0]).toFixed(2)+"　误检 "+sumRates(s.bins[1]).toFixed(2);
+    $("peakSecond").textContent="建议核对 "+clock(index*10+view.peak)+" – "+clock(index*10+view.peak+1);
+    $("headCounts").textContent="本段预测　漏检 "+sumRates(view.bins[0]).toFixed(2)+"　误检 "+sumRates(view.bins[1]).toFixed(2);
     const c=record.calibration;
     const active=sort==="transfer";
     $("transferPanel").hidden=!active;
@@ -280,8 +324,8 @@ function renderSignal(s){
     const risk=sort==="risk";
     $("riskPanel").hidden=!risk;
     if(risk)renderRisk(s);
-    $("countPanel").hidden=!c||active||risk;
-    if(c&&!active&&!risk){
+    $("countPanel").hidden=!c||active||risk||deep;
+    if(c&&!active&&!risk&&!deep){
       const pair=(x,y)=>x.toFixed(2)+" → "+y.toFixed(2)+" 次";
       const updateCounts=()=>{
         const guard=$("calKind").value!=="power";
@@ -292,10 +336,10 @@ function renderSignal(s){
       updateCounts();
     }
     $("secondBins").replaceChildren();
-    s.seconds.forEach((v,i)=>{
+    view.seconds.forEach((v,i)=>{
       const bin=text("span",i+" s");
-      bin.title="预测漏检 "+s.bins[0][i].toFixed(3)+" · 误检 "+s.bins[1][i].toFixed(3);
-      bin.style.backgroundColor="rgba(231,150,46,"+(.05+.65*v/Math.max(.00001,s.seconds[s.peak]))+")";
+      bin.title="预测漏检 "+view.bins[0][i].toFixed(3)+" · 误检 "+view.bins[1][i].toFixed(3);
+      bin.style.backgroundColor="rgba(231,150,46,"+(.05+.65*v/Math.max(.00001,view.seconds[view.peak]))+")";
       $("secondBins").append(bin);
     });
   }
@@ -382,7 +426,7 @@ function draw(){
   canvas.width=w*ratio;canvas.height=h*ratio;
   const c=canvas.getContext("2d");c.scale(ratio,ratio);
   if(!task&&waveMode(sort)){
-    c.fillStyle="#fff0d4";c.fillRect(record.segments[index].peak*w/10,29,w/10,h-50);
+    c.fillStyle="#fff0d4";c.fillRect((deepMode(sort)?record.segments[index].ensemble:record.segments[index]).peak*w/10,29,w/10,h-50);
   }
   const low=Math.min(...signal),high=Math.max(...signal),mid=(low+high)/2,span=Math.max(1.5,high-low+.25);
   const y=v=>h/2-(v-mid)*(h-78)/span;
@@ -423,6 +467,10 @@ window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
 if(window.location.port){
   request("/api/health").then(info=>{
+    if(/^0\.(?:[0-9]|10)\./.test(info.version)){
+      $("deepReplay").removeAttribute("href");
+      $("deepReplay").textContent="深度集成需打开新版服务地址";
+    }
     if(/^0\.[0-9]\./.test(info.version)){
       $("riskReplay").removeAttribute("href");
       $("riskReplay").textContent="风险实验需重新启动工作台，打开新地址";
