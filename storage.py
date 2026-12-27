@@ -143,6 +143,14 @@ class Library:
                 raise Missing()
             return result
 
+    def signal_input(self,rid):
+        """Only immutable automatic marks and the stored signal, never revisions."""
+        with self.db() as con:
+            row=con.execute("SELECT metadata,waveform FROM records WHERE id=?",(rid,)).fetchone()
+            if row is None:
+                raise Missing()
+            return json.loads(row["metadata"])["segments"],row["waveform"]
+
     def window(self,rid,index):
         with self.db() as con:
             row=con.execute("SELECT substr(waveform,?,?) FROM records WHERE id=?",

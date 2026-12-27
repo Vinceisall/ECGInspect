@@ -120,8 +120,20 @@ function plan(data,m,b){
   const sorted=byMethod(data,m), selected=sorted.slice(0,Math.ceil(data.windows*parseInt(b,10)/100));
   return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]];
 }
+const sumRates=arr=>arr.reduce((a,b)=>a+b,0);
+async function attachWave(data,method){
+  if(method!=="cnn"||data.segments[0]?.bins)return;
+  const result=await request("/api/records/"+data.id+"/wave-scores");
+  if(result.model!=="wave-v1"||result.bins.length!==data.windows)throw Error("卷积预测长度不符");
+  data.segments.forEach((s,i)=>{
+    s.bins=result.bins[i];s.cnn=sumRates(s.bins[0])+sumRates(s.bins[1]);
+    s.seconds=s.bins[0].map((v,k)=>v+s.bins[1][k]);
+    s.peak=s.seconds.indexOf(Math.max(...s.seconds));
+  });
+}
 async function loadRecord(id){
   const data=await request("/api/records/"+id);
+  await attachWave(data,sort);
   const [ranked,selected,target]=plan(data,sort,budget);
   const wave=await request("/api/records/"+id+"/windows/"+target);
   task=null;
@@ -135,7 +147,7 @@ function displayRecord(data,ranked,selected,target,wave){
   $("recordTitle").textContent="记录 "+data.name+" · "+data.lead;
   $("recordInfo").textContent=clock(data.windows*10)+" 有效波形　/　"+data.windows+" 段　/　"+data.original_fs+" Hz → 360 Hz";
   $("training").textContent=(data.known?"此信号来自模型开发集 "+data.known+"，仅供体验。":"未使用专家标注。")+
-    "此处为全开发集模型推理，与实验页的交叉验证结果分开。尾部不足 10 秒的 "+(data.seconds-data.windows*10).toFixed(2)+" 秒不参与排序。";
+    "卷积模型研发资料包括 MIT-BIH 开发集、SVDB 和 INCART 子集。尾部不足 10 秒的 "+(data.seconds-data.windows*10).toFixed(2)+" 秒不参与排序。";
   $("export").href=endpoint()+"/export";
   page(true);show(target,wave);
 }
@@ -144,6 +156,7 @@ function changePlan(){
   $("sort").value=sort;$("budget").value=budget;
   if(!mayLeave())return;
   run(async()=>{
+    await attachWave(record,pendingSort);
     const [ranked,selected,target]=plan(record,pendingSort,pendingBudget);
     const wave=await request(endpoint()+"/windows/"+target);
     $("sort").value=sort=pendingSort;$("budget").value=budget=pendingBudget;
@@ -179,9 +192,9 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=queue.length;$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
-  if(sort==="score"||ratioMode(sort)){
+  if(sort==="score"||sort==="cnn"||ratioMode(sort)){
     const baseline=new Set(byMethod(record,"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
@@ -193,7 +206,7 @@ function renderSingleQueue(){
     const b=btn("",()=>navigate(i)), v=value(record.segments[i],sort);
     b.className="entry";b.toggleAttribute("aria-current",i===index);
     b.append(text("b",clock(i*10)),text("em",(added.has(i)?"换入 ":"")+(state(i)?.done?"已确认":state(i)?"草稿":"")),
-      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":sort==="score"?v.toFixed(3):sort==="time"?i+1:v));
+      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":(sort==="score"||sort==="cnn")?v.toFixed(3):sort==="time"?i+1:v));
     $("queue").append(b);
   });
   scrollToCurrent();
@@ -209,14 +222,28 @@ function renderSignal(s){
   $("rank").textContent=(task?"本记录内排名 ":"第 ")+(order.indexOf(index)+1)+" / "+record.windows+" 位　·　"+(queue.includes(index)?"队列内":"队列外");
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
-  $("score").textContent=s.score.toFixed(3);$("difference").textContent=s.only_x+" / "+s.only_g+" 次";$("rr").textContent=s.rr_ms+" ms";
+  const cnn=!task&&sort==="cnn",key=cnn?"cnn":"score";
+  $("modelLabel").textContent=cnn?"卷积预测总数":"融合模型分数";
+  $("localMap").hidden=!cnn;
+  if(cnn){
+    $("peakSecond").textContent="建议核对 "+clock(index*10+s.peak)+" – "+clock(index*10+s.peak+1);
+    $("headCounts").textContent="本段预测　漏检 "+sumRates(s.bins[0]).toFixed(2)+"　误检 "+sumRates(s.bins[1]).toFixed(2);
+    $("secondBins").replaceChildren();
+    s.seconds.forEach((v,i)=>{
+      const bin=text("span",i+" s");
+      bin.title="预测漏检 "+s.bins[0][i].toFixed(3)+" · 误检 "+s.bins[1][i].toFixed(3);
+      bin.style.backgroundColor="rgba(231,150,46,"+(.05+.65*v/Math.max(.00001,s.seconds[s.peak]))+")";
+      $("secondBins").append(bin);
+    });
+  }
+  $("score").textContent=s[key].toFixed(3);$("difference").textContent=s.only_x+" / "+s.only_g+" 次";$("rr").textContent=s.rr_ms+" ms";
   $("end").textContent=clock(record.windows*10);
-  const max=Math.max(...record.segments.map(v=>v.score),0.001);
+  const max=Math.max(...record.segments.map(v=>v[key]),0.001);
   $("timeline").replaceChildren();
   record.segments.forEach(row=>{
     const b=btn("",()=>navigate(row.index));
-    b.style.height=Math.max(9,100*Math.sqrt(row.score/max))+"%";
-    b.title=clock(row.index*10)+" · 模型分数 "+row.score.toFixed(3);
+    b.style.height=Math.max(9,100*Math.sqrt(row[key]/max))+"%";
+    b.title=clock(row.index*10)+" · 模型分数 "+row[key].toFixed(3);
     b.setAttribute("aria-label",b.title);
     b.toggleAttribute("aria-current",row.index===index);
     if(queue.includes(row.index))b.className="selected";
@@ -291,6 +318,9 @@ function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1;
   canvas.width=w*ratio;canvas.height=h*ratio;
   const c=canvas.getContext("2d");c.scale(ratio,ratio);
+  if(!task&&sort==="cnn"){
+    c.fillStyle="#fff0d4";c.fillRect(record.segments[index].peak*w/10,29,w/10,h-50);
+  }
   const low=Math.min(...signal),high=Math.max(...signal),mid=(low+high)/2,span=Math.max(1.5,high-low+.25);
   const y=v=>h/2-(v-mid)*(h-78)/span;
   const line=(x1,y1,x2,y2,col)=>{c.strokeStyle=col;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};

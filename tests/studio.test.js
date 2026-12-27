@@ -38,6 +38,8 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
+      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",
+        bins:[3,1,2].map(n=>[Array.from({length:10},(_,i)=>i===4?n:0),Array(10).fill(.1)])});
       if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
       if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
       if(options.method==="PUT")return result({...JSON.parse(options.body),revision:3});
@@ -99,6 +101,20 @@ test("Ratio precedes model score, then time resolves residual ties", async()=>{
   assert.deepEqual([...read("byMethod("+data+",'score')")],[0,2,1,3]);
   const ids=[...web("studio.html").matchAll(/ id="(\w+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
+});
+test("CNN highlights the peak second and reuses cached predictions",async()=>{
+  const {ui,read,calls}=await app();
+  await read("loadRecord(1)");
+  ui.sort.value="cnn";ui.budget.value="10%";ui.sort.onchange();await flush();
+  assert.equal(ui.localMap.hidden,false);
+  assert.equal(ui.secondBins.children.length,10);
+  assert.match(ui.peakSecond.textContent,/00:04.*00:05/);
+  assert.equal(ui.score.textContent,"4.000");
+  assert.deepEqual([...read("order")],[0,2,1]);
+  ui.sort.value="score";ui.sort.onchange();await flush();
+  assert.equal(ui.localMap.hidden,true);
+  ui.sort.value="cnn";ui.sort.onchange();await flush();
+  assert.equal(calls.filter(r=>r.url.endsWith("/wave-scores")).length,1);
 });
 test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{
   const {ui,calls,read}=await app("?view=batch");

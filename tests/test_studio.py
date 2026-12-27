@@ -96,6 +96,17 @@ class Api(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.post("/api/sample",headers={"origin":"http://elsewhere"})).status_code,403)
         self.assertEqual((await self.client.get("/api/records/199")).status_code,404)
 
+    async def test_cnn_is_independent_of_revisions(self):
+        rid=(await self.upload()).json()["id"]
+        root=f"/api/records/{rid}"
+        before=(await self.client.get(root+"/wave-scores")).json()
+        values=np.asarray(before["bins"])
+        self.assertEqual(values.shape,(6,2,10))
+        self.assertTrue(np.all(np.isfinite(values)&(values>=0)))
+        answer=await self.client.put(root+"/windows/0",json={"revision":0,"beats":[300],"done":True})
+        self.assertEqual(answer.status_code,200)
+        self.assertEqual((await self.client.get(root+"/wave-scores")).json(),before)
+
     async def test_duplicate(self):
         first=await self.upload()
         self.assertEqual(first.status_code,200,first.text)
