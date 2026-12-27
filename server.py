@@ -18,6 +18,8 @@ from deep_demo import build as deep_page
 from ood_model import profile as ood_profile
 from guard_model import assess
 from ood_demo import build as ood_page
+from multi_model import explain as multi_scores
+from multi_demo import build as multi_page
 from count_calibration import preview as calibration_preview
 import numpy as np
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
@@ -26,7 +28,7 @@ from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -90,6 +92,10 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/multi")
+    def multi_replay():
+        return HTMLResponse(multi_page())
 
     @api.get("/ood")
     def ood_replay():
@@ -205,6 +211,12 @@ def make_app(filename=None, port=PORT):
                  for key in ("primary","secondary")]
         signal = np.frombuffer(raw,dtype="<f4")
         return encode(signal, *peaks, len(rows)), signal
+
+    @api.get("/api/records/{rid}/multi-scores")
+    def multi_record(rid:RecordId):
+        with guard:
+            channels, signal = model_input(rid)
+            return multi_scores(channels, signal)
 
     @api.get("/api/records/{rid}/deep-scores")
     def deep_scores(rid:RecordId):

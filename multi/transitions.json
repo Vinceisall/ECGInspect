@@ -1,0 +1,57 @@
+{
+  "analysis": "post hoc",
+  "lock": "092ac9e43ca431fa6ae3f0260a9daff7a7d352c90b5335d37908be48dc8af9f1",
+  "source": "eaf4ab0b28a8cf397d7a5d5028b55b739e31a686aee8a736b5f0934f94d8eb8b",
+  "table": "5ed2e6edda5ddf17ff3cd1e7f2ba14999ae09d4921200f4fca7ac35376daaf31",
+  "results": {
+    "totals": {
+      "incident": 98,
+      "injected": 97,
+      "resolved": 6,
+      "previous": 85,
+      "remains": 83,
+      "noise": 83,
+      "noise_affected": 170,
+      "joint": 91,
+      "joint_affected": 295,
+      "bands": 92,
+      "bands_affected": 293,
+      "spectral": 89,
+      "spectral_affected": 192,
+      "legacy": 92,
+      "legacy_affected": 294
+    },
+    "vs_noise": {
+      "delta": 0.08247422680412371,
+      "groups": 80,
+      "event_groups": 38,
+      "positive": 6,
+      "negative": 0,
+      "replicates": 10000,
+      "ci": [
+        0.027020994208494215,
+        0.13483905253568162
+      ],
+      "leave": [
+        0.06666666666666667,
+        0.08695652173913043
+      ]
+    },
+    "vs_bands": {
+      "delta": -0.010309278350515464,
+      "groups": 80,
+      "event_groups": 38,
+      "positive": 0,
+      "negative": 1,
+      "replicates": 10000,
+      "ci": [
+        -0.03333333333333333,
+        0.0
+      ],
+      "leave": [
+        -0.011363636363636364,
+        0.0
+      ]
+    }
+  }
+}

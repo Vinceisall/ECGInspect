@@ -1,6 +1,12 @@
 # ECGInspect · 心电信号智能复核系统
 
-**本地工作台 v0.12 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+**本地工作台 v0.13 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+
+## 多任务学习与模拟干扰定位
+
+点击“多任务实验”查看四组对照、80 人的干扰位置与分型混淆矩阵。单条复核时，在“排序依据”选择“多任务 · 检测错误”或“多任务 · 干扰定位”。两种模式共用一次推理，显示各自排名和逐秒漏检、误检估计。干扰分数用于排查模拟噪声，不能当作真实错误概率。工作台默认排序不变。
+
+同一批混合记录每人查看 30 段，多任务干扰分数找到 1703/2400 个注入段，局部频谱规则找到 1520 个。每人查看 18 段，按预测错误次数排序，联合模型与同结构单任务网络分别覆盖 980/2472 和 974/2472 次错误，差值的配对区间跨零。运行 `python multi_demo.py` 生成离线实验页。[第十阶段方案与复算](multi/README.md) · [逐人对照](multi/mixed.csv) · [主要结果](multi/summary.json)
 
 ## 输入偏移与五网共同漏报
 
@@ -117,7 +123,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe build.py
 ```
 
-默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js tests/ood.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
+默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js tests/ood.test.js tests/multi.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
 
 ## 工程结构
 

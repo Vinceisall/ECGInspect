@@ -87,7 +87,12 @@ dialog::backdrop{background:#102e3b70}
 #countPanel{border:1px solid #c6dedc;background:#f4faf9;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
 #countPanel summary{cursor:pointer;color:#14675f;font-weight:600}
 #countPanel .between{margin-top:8px;flex-wrap:wrap}
-.nav{gap:14px;padding-block:6px}nav{gap:5px}nav button,nav a{padding-inline:10px}
+.nav{gap:14px;padding-block:6px}
+#multiReplay{color:#78e7cf}
+#multiPanel{padding:10px 12px;background:#eff8f7;border-radius:6px;margin:10px 0;color:#195154}
+#noiseBars{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:8px}
+#noiseBars span{font-size:13px;padding-bottom:6px;background:linear-gradient(to right,#118882 var(--share),#d0e6e5 var(--share)) bottom/100% 4px no-repeat}
+nav{gap:5px}nav button,nav a{padding-inline:10px}
 #oodPanel{background:#fff;border:1px solid #d5e4eb;border-radius:7px;margin-top:8px;padding:9px 12px}
 #oodPanel.flag #oodLabel{color:#a14312}
 .oodScale{height:8px;margin:7px 0;background:#e2ecf2;position:relative;border-radius:4px}

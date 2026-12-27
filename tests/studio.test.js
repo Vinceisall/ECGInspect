@@ -7,7 +7,7 @@ const vm=require("node:vm");
 const web=file=>fs.readFileSync(path.join(__dirname,"..","web",file),"utf8");
 const script=web("studio.js")+"\n"+web("schedule.js");
 const element=()=>({
-  children:[],style:{},dataset:{},classList:{add(){},remove(){}},
+  children:[],style:{setProperty(k,v){this[k]=v}},dataset:{},classList:{add(){},remove(){}},
   append(...nodes){this.children.push(...nodes)},
   replaceChildren(){this.children=[]},
   setAttribute(){},toggleAttribute(){},querySelector(){return null},
@@ -38,6 +38,9 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
+      if(url==="/api/records/1/multi-scores")return result({
+        rates:[3,1,2].map(n=>[Array.from({length:10},(_,i)=>i===6?n:0),Array(10).fill(0)]),
+        prob:[[.5,.2,.2,.1],[.1,.8,.1,0],[.7,.1,.1,.1]]});
       if(url==="/api/records/1/deep-scores")return result({
         bins:[3,2,1].map(n=>[Array.from({length:10},(_,j)=>j===7?n:0),Array(10).fill(0)]),
         low:[true,false,true],guard:[.5,.1,.3],spectral:[5,3,1],band:[2,1,0],distance:[2,4,1],cut:{distance:1.5},
@@ -50,7 +53,7 @@ async function app(search=""){
       if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
       if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
       if(options.method==="PUT")return result({...JSON.parse(options.body),revision:3});
-      if(url.endsWith("/windows/0"))return new Response(new ArrayBuffer(14400),{headers:{"Content-Type":"application/octet-stream"}});
+      if(/\/windows\/[01]$/.test(url))return new Response(new ArrayBuffer(14400),{headers:{"Content-Type":"application/octet-stream"}});
       throw Error(url);
     }
   });
@@ -158,6 +161,26 @@ test("Deep scoring loads once, reorders and restores original second bins",async
   ui.sort.value="cnn";ui.sort.onchange();await flush();
   assert.equal(ui.deepPanel.hidden,true);
   assert.match(ui.peakSecond.textContent,/00:04/);
+});
+test("Separate noise and error queues share one inference and restore the old heatmap",async()=>{
+  const {ui,read,calls}=await app();
+  await read("loadRecord(1)");
+  ui.budget.value="100%";
+  for(const m of ["cnn","multi","noise"]){
+    ui.sort.value=m;ui.sort.onchange();await flush();
+    if(m==="multi"){
+      assert.deepEqual([...read("queue")],[0,2,1]);
+      assert.equal(ui.countPanel.hidden,true);
+      assert.match(ui.peakSecond.textContent,/00:06/);
+    }
+  }
+  assert.deepEqual([...read("queue")],[1,0,2]);
+  assert.equal(calls.filter(c=>c.url.endsWith("multi-scores")).length,1);
+  assert.equal(ui.noiseBars.children.length,4);
+  assert.equal(ui.multiPanel.hidden,false);
+  ui.sort.value="cnn";ui.sort.onchange();await flush();
+  assert.equal(ui.multiPanel.hidden,true);
+  assert.equal(ui.countPanel.hidden,false);
 });
 test("OOD audit keeps low consensus only and handles an empty candidate set",async()=>{
   const {ui,read}=await app();

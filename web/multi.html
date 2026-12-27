@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 多任务噪声感知实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:#edf3f5;color:#183848}
+header{background:#102e3b;color:#fff;padding:28px 0 42px}main,.wrap{max-width:1100px;width:94%;margin:auto}
+h1{font-size:clamp(23px,4vw,35px);margin:8px 0}h2{margin:0;font-size:20px}p{margin:10px 0}header b{color:#77e2c7;letter-spacing:.05em}
+section,.cards>div{background:white;border-radius:12px;border:1px solid #dae5e8;padding:22px;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-26px}.cards>div{margin:0}
+strong{display:block;font-size:26px;color:#006e65}.muted,small{color:#536e7b;font-size:14px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+select,button{font:inherit;padding:6px 10px;background:white;color:inherit;border:1px solid #b7cbd0;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px;border-bottom:1px solid #e0eaed}th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:#59717c}tr.focus{background:#e3f7f2;font-weight:600}
+.scroll{overflow:auto}.info{background:#f1f6fa;border-left:3px solid #4168a4;padding:10px 16px}
+#cells{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;margin:14px 0}#cells button{padding:0;aspect-ratio:1;border-radius:4px;background:#e0e8ed;border:none;min-height:15px}
+#cells .hit{background:#098777}#cells .miss{background:#e7a242}#cells .false{background:#7e76bd}
+#cells button[aria-pressed=true]{outline:2px solid #0f3345;outline-offset:1px}
+#detail{min-height:32px}canvas{width:100%;height:auto;background:#f6f9fa;border-radius:8px}
+footer{padding:0 0 28px}.teal{color:#007265}
+@media(max-width:680px){.cards{grid-template-columns:1fr}.cards>div,section{padding:13px}#cells{grid-template-columns:repeat(15,1fr)}}
+</style></head><body>
+<header><div class="wrap"><b>ECGInspect　/　研究回放　10</b>
+<h1>识别了干扰，能否找到更多检测错误？</h1>
+长程 ST 数据库 · 80 人 · 第 360–390 分钟 · 每人 180 段 · 原样与模拟干扰逐段配对</div></header>
+<main>
+<div class="cards">
+<div>多任务模型覆盖的错误<strong id="total"></strong><small>混合记录，每人检查 18 段</small></div>
+<div>辅助任务带来的覆盖率变化<strong id="gain"></strong><small id="ci"></small></div>
+<div>模拟干扰定位<strong id="loc"></strong><small id="relative"></small></div>
+</div>
+<section>
+<div class="line"><h2>01　同一预算下的错误覆盖</h2><div>
+<select id="scene" aria-label="信号条件"><option value="mixed">混合记录 · 6 dB</option><option value="natural">原始记录</option></select>
+<select id="budget" aria-label="复核名额"><option>18</option><option>9</option><option>36</option></select> 段 / 人</div></div>
+<p class="muted">A 至 D 使用同一网络结构和两组初始化，逐项加入训练条件。主比较为混合记录、18 段时的 D 与 C。下表按漏检和误检的合计次数计分。</p>
+<div class="scroll"><table><thead><tr><th>排序方法</th><th>覆盖次数</th><th>覆盖率</th><th>计数 MAE</th></tr></thead><tbody id="performance"></tbody></table></div>
+<p class="info" id="comparison"></p>
+<div id="breakdown"></div>
+</section>
+<section><div class="line"><h2>02　定位人为加入的噪声</h2>
+<div><select id="record" aria-label="记录编号"></select> <select id="method" aria-label="排序方法"><option value="noise">多任务干扰分数</option><option value="spectral">局部频谱</option><option value="joint">多任务错误数</option></select></div></div>
+<p id="stats"></p>
+<small>每格 10 秒，按时间顺序排列，固定每人选 30 段。<b class="teal">绿色为命中</b>，橙色为漏掉，紫色为选中但未注入，灰色为未选且未注入。</small>
+<div id="cells"></div><div id="detail" aria-live="polite"></div>
+<div class="scroll"><table><thead><tr><th>注入类别 ↓　分类结果 →</th><th>未注入</th><th>基线漂移</th><th>肌电干扰</th><th>电极运动</th><th>F1</th></tr></thead><tbody id="confusion"></tbody></table></div>
+<p id="summary" class="muted"></p></section>
+<section><h2>03　加噪后才出现错误的片段</h2><p id="transitions"></p>
+<div id="examples" hidden><div class="line"><label>波形示例　<select id="example"></select></label><small>同位置十秒，两行共用幅度尺度</small></div>
+<canvas width="1440" height="350" id="wave" aria-label="上行为原样，下行为加噪后的波形"></canvas>
+<div id="caseText"></div><small>按噪声种类和加噪后是否有错误，各取记录顺序中的首例。样例不限于新增错误。</small></div></section>
+<footer class="muted">重复使用既往参与者的新时段。各人共享同一测试噪声库。未注入段可能含有自然噪声。分类分数未经概率校准，结果仅供教学与研究。</footer></main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).textContent=s;
+const pct=x=>(x*100).toFixed(2)+"%",pp=x=>(x>0?"+":"")+(x*100).toFixed(2);
+const labels=["未注入","基线漂移","肌电干扰","电极运动"],r=data.results,l=r.localization;
+const main=r.mixed["18"],diff=main.delta.joint_vs_bands;
+put("total",main.hits.joint+" / "+r.mixed.errors);
+put("gain",pp(diff.delta)+" 个百分点");put("ci","95% 区间 "+diff.ci.map(pp).join(" 至 "));
+put("loc",l.noise.hits+" / 2400");put("relative","每人选 30 段，局部频谱找到 "+l.spectral.hits+" 段");
+function add(id,values,focus=false){
+ const tr=document.createElement("tr");if(focus)tr.className="focus";
+ values.forEach(v=>{const cell=document.createElement("td");cell.textContent=v;tr.append(cell)});$(id).append(tr);
+}
+function update(){
+ const key=$("scene").value,s=r[key],v=s[$("budget").value],d=v.delta.joint_vs_bands;
+ $("performance").replaceChildren();
+ for(const [id,label] of Object.entries({plain:"A　原样训练",aug:"B　加入噪声增强",bands:"C　加入频谱",joint:"D　加入分类任务",legacy:"历史单网",noise:"只按干扰分数排序"}))
+   add("performance",[label,v.hits[id],pct(v.hits[id]/s.errors),s.mae[id]?.toFixed(4)??"—"],id==="joint");
+ put("comparison","D 相对 C 的覆盖率变化为 "+pp(d.delta)+" 个百分点，按人配对重采样的 95% 区间为 "+d.ci.map(pp).join(" 至 ")+"。覆盖次数增加 "+d.positive+" 人，减少 "+d.negative+" 人，持平 "+(80-d.positive-d.negative)+" 人。");
+ put("breakdown",key==="mixed"&&$("budget").value==="18"?"将净变化拆开看，未注入片段多覆盖 10 次，注入片段少覆盖 4 次。此次主比较未证实辅助任务改善了错误排序。":"可计分片段 "+s.valid+" 个，合计 "+s.errors+" 次错误。无效片段占用名额，不补位。");
+}
+function option(id,value,title){
+ const o=document.createElement("option");o.value=value;o.textContent=title;$(id).append(o);
+}
+data.rows.forEach((v,i)=>option("record",i,v.record));
+let current=0;
+function grid(){
+ const row=data.rows[+$("record").value],method=$("method").value,rank=row.ranks[method],chosen=new Set(rank.slice(0,30));
+ const hits=Array.from(chosen).filter(i=>row.labels[i]).length;
+ put("stats",row.record+"　命中 "+hits+" / 30 段　·　漏掉 "+(30-hits)+" 段　·　点击任一格查看两项排名");
+ $("cells").replaceChildren();
+ row.labels.forEach((v,i)=>{
+   const b=document.createElement("button");b.className=v?(chosen.has(i)?"hit":"miss"):(chosen.has(i)?"false":"");
+   b.title="第 "+(i+1)+" 段，"+labels[v];b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",i===current);
+   b.onclick=()=>{current=i;grid();$("cells").children[i].focus()};$("cells").append(b);
+ });
+ put("detail","第 "+(current+1)+" 段　实际 "+labels[row.labels[current]]+"　分类 "+labels[row.prediction[current]]+"　干扰排名 "+(row.ranks.noise.indexOf(current)+1)+"　错误排名 "+(row.ranks.joint.indexOf(current)+1));
+}
+l.confusion.forEach((v,i)=>add("confusion",[labels[i],...v,l.f1[i].toFixed(3)]));
+put("summary","四类宏 F1 为 "+l.macro.toFixed(3)+"。区分有无注入的按人平均 AUROC 为 "+l.noise.auc.toFixed(3)+"，频谱对照为 "+l.spectral.auc.toFixed(3)+"。800 个电极运动片段中有 "+l.confusion[3][1]+" 个被分为基线漂移。");
+const t=data.transitions;
+put("transitions","事后配对核查发现 "+t.incident+" 段由无错误变为有错误，另有 "+t.resolved+" 段反向变化。前者中 "+t.injected+" 段位于注入位置。每人选 18 段，按多任务错误数找到 "+t.joint+" 段，按干扰分数找到 "+t.noise+" 段，按单任务频谱网络的错误数找到 "+t.bands+" 段。");
+function example(){
+ const v=data.cases[+$("example").value],c=$("wave").getContext("2d");
+ c.clearRect(0,0,1440,350);c.font="21px sans-serif";const a=Math.max(.001,...v.traces.flat().map(Math.abs));
+ v.traces.forEach((x,j)=>{
+  const y=87+j*175;c.fillStyle=c.strokeStyle=j?"#a84c22":"#087e74";c.fillText(j?"加噪":"原样",10,y);
+  c.beginPath();x.forEach((z,i)=>c[i?"lineTo":"moveTo"](76+1350*i/(x.length-1),y-78*z/a));c.lineWidth=1.6;c.stroke();
+ });
+ put("caseText",v.record+"　第 "+(v.index+1)+" 段　加噪后实际 "+v.actual+" 次错误，预测 "+v.predicted.toFixed(2)+" 次　·　干扰排名 "+v.noise+"　错误排名 "+v.count);
+}
+if(data.cases?.length){
+ $("examples").hidden=false;data.cases.forEach((v,i)=>option("example",i,labels[v.kind]+(v.actual?" · 有错误":" · 无错误")));
+ $("example").onchange=example;example();
+}
+$("scene").onchange=$("budget").onchange=update;
+$("record").onchange=$("method").onchange=grid;update();grid();
+</script></body></html>
