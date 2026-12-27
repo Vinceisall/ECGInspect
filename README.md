@@ -1,6 +1,12 @@
 # ECGInspect · 心电信号智能复核系统
 
-**本地工作台 v0.13 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+**本地工作台 v0.14 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+
+## 噪声下的鲁棒特征与梯度冲突
+
+新入口“鲁棒性实验”并列展示五组重训、两库四个信号版本、按人重采样区间与逐层梯度日志。单条记录的“排序依据”可切换“鲁棒性 · 普通联合对照”“鲁棒性 · 配对与投影”，也可以试用“梯度隔离”下的两项排序。运行 `python robust_demo.py` 可生成独立离线页。
+
+0 dB 模拟干扰下，普通联合和配对加投影分别找出 910/985 和 911/985 个新增含错段，平均每段计数绝对误差由 0.09756 升至 0.09986 次。追加的冻结计数分支实验中，四类宏 F1 从 0.476 升到 0.539，但相同名额的干扰定位少命中 107 段。实验模型仅供对照，未改默认队列。[研究设计与复算](robust/README.md) · [主结果](robust/summary.json) · [隔离实验](robust/isolation.json)
 
 ## 多任务学习与模拟干扰定位
 
@@ -123,7 +129,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe build.py
 ```
 
-默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js tests/ood.test.js tests/multi.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
+默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js tests/ood.test.js tests/multi.test.js tests/robust.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
 
 ## 工程结构
 

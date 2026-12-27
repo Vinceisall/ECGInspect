@@ -127,28 +127,62 @@ const sumRates=arr=>arr.reduce((a,b)=>a+b,0);
 const lowMode=m=>["audit","guard","consensus"].includes(m);
 const oodMode=m=>lowMode(m)||m==="distance"||m==="spectral";
 const deepMode=m=>oodMode(m)||m==="deep"||m==="center"||m==="average";
-const multiMode=m=>m==="multi"||m==="noise";
-const waveMode=m=>multiMode(m)||deepMode(m)||m==="cnn"||m==="transfer"||m==="risk";
-async function attachMulti(data){
-  if(data.segments[0]?.multiView)return;
-  const d=await request("/api/records/"+data.id+"/multi-scores");
+const isolated=m=>m==="isoError"||m==="isoNoise";
+const noiseMode=m=>m==="noise"||m==="isoNoise";
+const multiMode=m=>isolated(m)||m==="multi"||m==="noise";
+const multiKeys=m=>isolated(m)?["isoView","isoError","isoNoise"]:["multiView","multi","noise"];
+const pairMode=m=>m==="both"||m==="jointBase";
+const waveMode=m=>pairMode(m)||multiMode(m)||deepMode(m)||m==="cnn"||m==="transfer"||m==="risk";
+function viewFor(s,m){
+  if(pairMode(m))return s.paired[m];
+  return multiMode(m)?s[multiKeys(m)[0]]:deepMode(m)?s.ensemble:s;
+}
+async function attachPair(data){
+  if(data.segments[0]?.paired)return;
+  const d=await request("/api/records/"+data.id+"/robust-scores");
+  for(const model of [d.both,d.joint]){
+    if(model?.rates?.length!==data.windows||!model.rates.every(a=>a.length===2&&
+       a.every(b=>b.length===10&&b.every(x=>Number.isFinite(x)&&x>=0))))
+      throw Error("鲁棒性实验结果不完整，请打开 v0.14 工作台");
+  }
+  data.segments.forEach((s,i)=>{
+    s.paired={};
+    for(const m of ["jointBase","both"]){
+      const bins=(m==="both"?d.both:d.joint).rates[i],seconds=bins[0].map((v,j)=>v+bins[1][j]);
+      s.paired[m]={bins,seconds,peak:seconds.indexOf(Math.max(...seconds))};
+      s[m]=sumRates(seconds);
+    }
+  });
+}
+function renderPair(s){
+  const ranks=["jointBase","both"].map(m=>byMethod(record,m).indexOf(index)+1);
+  $("jointRank").textContent="普通联合　"+s.jointBase.toFixed(3)+" 次 · 第 "+ranks[0]+" 位";
+  $("bothRank").textContent="配对与投影　"+s.both.toFixed(3)+" 次 · 第 "+ranks[1]+" 位";
+  const before=ranks[0]<=queue.length,after=ranks[1]<=queue.length;
+  $("pairChange").textContent=before===after?(after?"两组均入选":"两组均未选"):(after?"仅配对与投影入选":"仅普通联合入选");
+}
+async function attachMulti(data,method){
+  const [key,err,noise]=multiKeys(method);
+  if(data.segments[0]?.[key])return;
+  const d=await request("/api/records/"+data.id+(isolated(method)?"/isolated-scores":"/multi-scores"));
   const valid=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&x>=0);
   if(d.rates?.length!==data.windows||d.prob?.length!==data.windows||
     !d.rates.every(a=>a.length===2&&a.every(b=>valid(b,10)))||
     !d.prob.every(a=>valid(a,4)&&Math.abs(sumRates(a)-1)<.00001))
-    throw Error("多任务模型结果不完整，请打开 v0.13 工作台");
+    throw Error("多任务模型结果不完整，请打开 v0.14 工作台");
   data.segments.forEach((s,i)=>{
     const bins=d.rates[i],seconds=bins[0].map((v,j)=>v+bins[1][j]);
-    s.multiView={bins,seconds,peak:seconds.indexOf(Math.max(...seconds)),prob:d.prob[i]};
-    s.multi=sumRates(seconds);
-    s.noise=1-d.prob[i][0];
+    s[key]={bins,seconds,peak:seconds.indexOf(Math.max(...seconds)),prob:d.prob[i]};
+    s[err]=sumRates(seconds);
+    s[noise]=1-d.prob[i][0];
   });
 }
 function renderMulti(s){
-  const names=["未注入","基线漂移","肌电干扰","电极运动"],p=s.multiView.prob;
+  const [key,err,noise]=multiKeys(sort);
+  const names=["未注入","基线漂移","肌电干扰","电极运动"],p=s[key].prob;
   const top=p.indexOf(Math.max(...p));
-  $("multiSummary").textContent="最接近的训练类别 · "+names[top];
-  $("multiRanks").textContent="错误排名 "+(byMethod(record,"multi").indexOf(index)+1)+"　干扰排名 "+(byMethod(record,"noise").indexOf(index)+1);
+  $("multiSummary").textContent=(isolated(sort)?"冻结计数网络 · ":"")+"最接近的训练类别 · "+names[top];
+  $("multiRanks").textContent="错误排名 "+(byMethod(record,err).indexOf(index)+1)+"　干扰排名 "+(byMethod(record,noise).indexOf(index)+1);
   $("noiseBars").replaceChildren();
   names.forEach((name,i)=>{
     const el=text("span",name+" "+p[i].toFixed(3));
@@ -211,7 +245,8 @@ function renderDeep(s){
 }
 async function attachWave(data,method){
   if(!waveMode(method))return;
-  if(multiMode(method))return attachMulti(data);
+  if(pairMode(method))return attachPair(data);
+  if(multiMode(method))return attachMulti(data,method);
   if(deepMode(method)){
     await attachDeep(data);
     const d=data.ensemble;
@@ -307,7 +342,7 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=Math.max(1,queue.length);$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{multi:"预计错误",noise:"干扰分数",score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{isoNoise:"干扰分数",isoError:"预计错误",both:"预计错误",jointBase:"对照计数",multi:"预计错误",noise:"干扰分数",score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
   if(oodMode(sort)){
     const d=record.ensemble,low=d.low.filter(Boolean).length;
@@ -316,10 +351,10 @@ function renderSingleQueue(){
     $("queueComparison").textContent=lowMode(sort)&&!low?"没有一致低分候选，当前仅浏览波形。":
       "全记录 "+low+" 段一致低分。本队列 "+flags+" 段超出距离提示线。"+(lowMode(sort)?"候选不足不补位。":"");
   }else if(sort==="score"||waveMode(sort)||ratioMode(sort)){
-    const baseline=new Set(byMethod(record,multiMode(sort)?(sort==="noise"?"multi":"noise"):deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
+    const baseline=new Set(byMethod(record,pairMode(sort)?(sort==="both"?"jointBase":"both"):multiMode(sort)?multiKeys(sort)[noiseMode(sort)?1:2]:deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
-    $("queueComparison").textContent=multiMode(sort)?"相比"+(sort==="noise"?"检测错误":"干扰定位")+"队列，换入 "+added.size+" 段。":deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+    $("queueComparison").textContent=pairMode(sort)?"相比"+(sort==="both"?"普通联合":"配对与投影")+"，换入 "+added.size+" 段。":multiMode(sort)?"相比"+(noiseMode(sort)?"检测错误":"干扰定位")+"队列，换入 "+added.size+" 段。":deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
       (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
   }
   $("queue").replaceChildren();
@@ -361,12 +396,14 @@ function renderSignal(s){
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
   const cnn=!task&&waveMode(sort),key=cnn?sort:"score";
-  const deep=cnn&&deepMode(sort),multi=cnn&&multiMode(sort),view=multi?s.multiView:deep?s.ensemble:s;
+  const deep=cnn&&deepMode(sort),multi=cnn&&multiMode(sort),pair=cnn&&pairMode(sort),view=cnn?viewFor(s,sort):s;
+  $("pairPanel").hidden=!pair;
+  if(pair)renderPair(s);
   $("multiPanel").hidden=!multi;
   if(multi)renderMulti(s);
   $("deepPanel").hidden=!deep;
   if(deep)renderDeep(s);
-  $("modelLabel").textContent=multi?(sort==="noise"?"干扰分数":"多任务预计错误数"):deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
+  $("modelLabel").textContent=pair?"预计检测错误数":multi?(noiseMode(sort)?"干扰分数":"多任务预计错误数"):deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+view.peak)+" – "+clock(index*10+view.peak+1);
@@ -385,8 +422,8 @@ function renderSignal(s){
     const risk=sort==="risk";
     $("riskPanel").hidden=!risk;
     if(risk)renderRisk(s);
-    $("countPanel").hidden=!c||active||risk||deep||multi;
-    if(c&&!active&&!risk&&!deep&&!multi){
+    $("countPanel").hidden=!c||active||risk||deep||multi||pair;
+    if(c&&!active&&!risk&&!deep&&!multi&&!pair){
       const pair=(x,y)=>x.toFixed(2)+" → "+y.toFixed(2)+" 次";
       const updateCounts=()=>{
         const guard=$("calKind").value!=="power";
@@ -487,7 +524,7 @@ function draw(){
   canvas.width=w*ratio;canvas.height=h*ratio;
   const c=canvas.getContext("2d");c.scale(ratio,ratio);
   if(!task&&waveMode(sort)){
-    c.fillStyle="#fff0d4";c.fillRect((multiMode(sort)?record.segments[index].multiView:deepMode(sort)?record.segments[index].ensemble:record.segments[index]).peak*w/10,29,w/10,h-50);
+    c.fillStyle="#fff0d4";c.fillRect(viewFor(record.segments[index],sort).peak*w/10,29,w/10,h-50);
   }
   const low=Math.min(...signal),high=Math.max(...signal),mid=(low+high)/2,span=Math.max(1.5,high-low+.25);
   const y=v=>h/2-(v-mid)*(h-78)/span;
@@ -528,6 +565,11 @@ window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
 if(window.location.port){
   request("/api/health").then(info=>{
+    if(/^0\.(?:[0-9]|1[0-3])\./.test(info.version)){
+      $("robustReplay").removeAttribute("href");
+      $("robustReplay").textContent="鲁棒性实验需打开 v0.14 地址";
+      for(const o of $("sort").options)if(pairMode(o.value)||isolated(o.value))o.disabled=true;
+    }
     if(/^0\.(?:[0-9]|1[0-2])\./.test(info.version)){
       $("multiReplay").removeAttribute("href");
       $("multiReplay").textContent="多任务实验需打开 v0.13 地址";

@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 噪声与梯度冲突</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15374a;background:#edf3f4;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103442;color:white;padding:30px 0 42px}.wrap,main{width:min(1120px,94%);margin:auto}
+header b{color:#82decb;letter-spacing:1px}h1{font-size:clamp(23px,4vw,35px);margin:8px 0}h2{font-size:20px;margin:0}
+section,.tile{padding:22px;border:1px solid #d9e5e5;background:white;border-radius:14px}section{margin:18px 0}
+.head,.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-24px}.tile span,small,.note{color:#526a76;font-size:14px}
+strong{font-size:26px;color:#007268;display:block}p{margin:9px 0}
+select{color:#193948;background:#fff;border:1px solid #b9cfd3;border-radius:6px;padding:7px;font:inherit}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:8px 11px;text-align:right;border-bottom:1px solid #e4ecee}
+th{background:#f3f7f8;font-size:14px}td:first-child,th:first-child{text-align:left}
+.focus{background:#e7f6f0;font-weight:600}.base{background:#eef4fc}.call{border-left:3px solid #187a79;background:#f2f8f8;padding:12px 16px;margin-top:16px}
+.forest{display:grid;grid-template-columns:130px 1fr 225px;gap:14px;align-items:center;margin:12px 0}
+.axis{height:25px;position:relative;background:linear-gradient(to right,#f0f2fa 49.8%,#91a1b1 49.8% 50.2%,#e8f5f0 50.2%)}
+.axis i,.axis b{position:absolute;background:#086f69;top:11px;height:3px}.axis b{width:11px;height:11px;border-radius:50%;top:7px;transform:translateX(-50%)}
+.ink{color:#007668}.orange{color:#aa491b}canvas{width:100%;background:#f6f9fa;border-radius:10px;margin:8px 0}footer{padding:0 0 36px}
+@media(max-width:740px){.cards{grid-template-columns:1fr;gap:8px}.tile,section{padding:14px}.forest{grid-template-columns:110px 1fr;gap:5px}.forest small{grid-column:2}.toolbar{justify-content:flex-start}}
+</style></head><body><header><div class="wrap">
+<b>ECGInspect　/　研究回放 11</b><h1>消除梯度冲突，能让复核更准确吗？</h1>
+欧洲 ST-T 与长程 ST · 170 条记录 · 3 个随机种子 · 5 组重训 · 每个位置 4 种信号条件
+</div></header><main>
+<div class="cards">
+<div class="tile">0 dB 新增含错段检出<strong id="hit"></strong><span id="baseline"></span></div>
+<div class="tile">两项改动合用的检出率变化<strong id="delta"></strong><span id="interval"></span></div>
+<div class="tile">原样记录错误覆盖率变化<strong id="clean"></strong><span id="guard"></span></div>
+</div>
+<section><div class="head"><h2>01　加噪前后，同一位置发生了什么？</h2>
+<div class="toolbar">
+<select aria-label="数据库" id="db"><option value="all">两库合并</option><option value="edb">欧洲 ST-T</option><option value="st">长程 ST</option></select>
+<select aria-label="噪声强度" id="scene"><option value="db0">0 dB · 强</option><option value="db6">6 dB · 中</option><option value="db12">12 dB · 弱</option><option value="original">原样</option></select>
+<select aria-label="每条名额" id="slots"><option value="1">18 段</option><option value="0">9 段</option><option value="2">36 段</option></select></div></div>
+<p class="note" id="den"></p>
+<div class="scroll"><table><thead><tr><th>训练方法</th><th>新增段命中</th><th>新增段检出率</th><th>错误次数覆盖</th><th>错误覆盖率</th><th>计数 MAE</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="effectPanel"><p><b>拆分两项改动的影响</b>　<small>单位为百分点，中线为零。圆点是估计差值，横线是按人配对的 95% 区间。</small></p>
+<div id="forest"></div><p class="note">投影与配对分别比较开关该项时的平均变化。交互表示加入配对后投影效果的变化。原样使用错误次数覆盖率，其他条件使用新增段检出率。</p></div>
+<p id="detail" class="call"></p></section>
+<section><div class="head"><h2>02　投影在训练中改变了多少？</h2><div class="toolbar">
+<select id="method" aria-label="训练条件"><option value="both">配对与投影</option><option value="project">仅投影</option><option value="pair">仅配对</option><option value="joint">普通联合</option></select>
+<select id="epoch" aria-label="训练轮次"><option value="0">全部 8 轮</option></select></div></div>
+<p class="note">把计数任务作为主方向。分类梯度与它反向时，去掉分类梯度在主方向上的反向分量，其余部分保留。这里展示三个种子合并的更新前日志。</p>
+<div class="scroll"><table><thead><tr><th>共享层</th><th>冲突批次</th><th>冲突率</th><th>处理后残余</th><th>辅助 / 主范数</th><th>移除的平方范数占比</th></tr></thead><tbody id="layers"></tbody></table></div>
+<p class="note">范数比与移除比例按轮次和种子等权平均。残余为按原始范数乘积归一化后点积低于 −0.000001 的批次数。这里没有测量 AdamW 更新后的实际损失变化。</p></section>
+<section id="reps"><div class="head"><h2>03　特征更稳定，还是所有片段都变得相似？</h2><b id="condition"></b></div>
+<p class="note">第一节的数据库和强度同时控制本表。对比末层按秒特征的余弦距离，越小越接近。错位对照把原始记录循环移开十五分钟。</p>
+<div class="scroll"><table><thead><tr><th>训练方法</th><th>始终无错 · 同位置</th><th>始终无错 · 错位</th><th>新增含错 · 同位置</th><th>无错段计数漂移</th><th>四类宏 F1</th></tr></thead><tbody id="features"></tbody></table></div>
+<p id="stable" class="call"></p>
+<p id="normalized" class="note"></p></section>
+<section><h2>04　冻结计数网络，单独训练干扰分支</h2>
+<p class="note">主分析后的补充实验 · 欧洲 ST-T 90 条记录的第 90–120 分钟 · 3 dB · 每条注入 30 段。该实验不受上方筛选条件影响。</p>
+<div class="scroll"><table><thead><tr><th>分类器输入或方法</th><th>四类宏 F1</th><th>干扰定位 / 2700</th><th>按记录平均 AUROC</th></tr></thead><tbody id="isolation"></tbody></table></div>
+<p id="branch" class="call"></p>
+<p class="note">所有隔离组复用冻结单任务网络，隐藏特征只能被读取。输入频带、损失权重和分类器容量也有变化，无法将全部差距归因于隔离。干扰分型结果不代表心搏检测错误覆盖率。</p>
+</section><section id="cases" hidden><div class="head"><h2>05　核对同位置的四条波形</h2><select id="sample" aria-label="波形样例"></select></div>
+<p id="caseTitle"></p>
+<small>下方按原样、12、6、0 dB 依次增强干扰。<b class="ink">绿线是参考心搏</b>，<b class="orange">橙线是检测标记</b>，四行共用幅度尺度。排名按普通联合 / 配对与投影列出。</small>
+<canvas width="1500" height="680" id="traces" aria-label="同位置不同强度波形及自动与参考心搏"></canvas>
+<p class="note">在 0 dB 新增含错段中，按两模型是否在前 18 段选中分组，各库各组按记录和时间取首例。波形仅保存在本机。</p></section>
+<footer class="note">同一人和同一位置在各强度下重复。注入噪声来自同一测试噪声池。主比较固定在两库合并、0 dB、每条 18 段，其余比较用于解释，不用来选择模型。仅供教学与研究。</footer>
+</main><script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).textContent=s,pct=x=>(100*x).toFixed(2)+"%",pp=x=>(x>0?"+":"")+(100*x).toFixed(2);
+const ci=v=>"95% 区间 "+v.ci.map(pp).join(" 至 "),fmt=x=>x==null?"—":x.toFixed(4);
+const main=data.results.all.db0,natural=data.results.all.original,models={single:"单任务计数",joint:"普通联合",project:"仅加投影",pair:"仅加配对",both:"配对与投影",oldjoint:"上一版多任务",oldbands:"上一版频谱单任务"};
+put("hit",main.metrics.both.incident[1]+" / "+main.incident);put("baseline","每条选 18 段，普通联合找到 "+main.metrics.joint.incident[1]+" 段");
+put("delta",pp(main.effects.primary.delta)+" 个百分点");put("interval",ci(main.effects.primary));
+put("clean",pp(natural.effects.primary.delta)+" 个百分点");put("guard",ci(natural.effects.primary));
+function add(id,items,cls=""){
+ const tr=document.createElement("tr");tr.className=cls;
+ items.forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});$(id).append(tr);
+}
+function effects(e){
+ const keys={primary:"合用 − 普通联合",projection:"投影平均效应",pairing:"配对平均效应",interaction:"交互效应"};
+ const range=Math.max(.001,...Object.keys(keys).flatMap(k=>e[k].ci.map(Math.abs)))*1.08;
+ $("forest").replaceChildren();
+ for(const [k,title] of Object.entries(keys)){
+  const row=document.createElement("div"),label=document.createElement("span"),axis=document.createElement("div"),line=document.createElement("i"),dot=document.createElement("b"),desc=document.createElement("small");
+  const v=e[k],pos=n=>(50+50*n/range)+"%";
+  row.className="forest";label.textContent=title;axis.className="axis";line.style.left=pos(v.ci[0]);line.style.width=(v.ci[1]-v.ci[0])*50/range+"%";dot.style.left=pos(v.delta);
+  desc.textContent=pp(v.delta)+"　["+v.ci.map(pp).join(", ")+"]";
+  axis.append(line,dot);row.append(label,axis,desc);$("forest").append(row);
+ }
+}
+function update(){
+ const key=$("scene").value,r=data.results[$("db").value][key],mixed=key!=="original",i=+$("slots").value;
+ put("den",mixed?"原样无错、注入后出现错误的片段共 "+r.incident+" 个。每段只计一次。共有 "+r.events+" 次漏检和误检分布在所有可计分片段中。":"原样记录共有 "+r.valid+" 个可计分片段，包含 "+r.events+" 次错误。");
+ $("rows").replaceChildren();$("features").replaceChildren();$("reps").hidden=!mixed;
+ for(const [k,title] of Object.entries(models)){
+  const m=r.metrics[k],cls=k==="joint"?"base":k==="both"?"focus":"";
+  add("rows",[title,mixed?m.incident[i]:"—",mixed?pct(m.incident[i]/r.incident):"—",m.events[i],pct(m.events[i]/r.events),fmt(m.mae)],cls);
+  if(mixed&&!k.startsWith("old"))add("features",[title,...[m.aligned,m.control,m.aligned_new,m.drift,m.macro].map(fmt)],cls);
+ }
+ $("effectPanel").hidden=i!==1;const v=r.effects.primary;
+ if(i===1)effects(r.effects);
+ const a=r.metrics.joint,b=r.metrics.both,d=mixed?b.incident[i]-a.incident[i]:b.events[i]-a.events[i];
+ put("detail","配对与投影相对普通联合"+(d>0?"多覆盖 "+d:d<0?"少覆盖 "+(-d):"覆盖数相同")+(d?(mixed?" 个新增含错段。":" 次错误。"):"。")+(i===1?"按人合计，增加 "+v.positive+" 人，减少 "+v.negative+" 人，持平 "+(v.groups-v.positive-v.negative)+" 人。三个种子的差值分别为 "+b.seeds.map((n,j)=>n-a.seeds[j]).join("、")+"。":"这是次要预算，切回 18 段查看配对区间。"));
+ if(mixed){
+  put("condition",({all:"两库",edb:"欧洲 ST-T",st:"长程 ST"})[$("db").value]+" · "+key.slice(2)+" dB");
+  const guard=data.normalized[$("db").value][key].stable;
+  put("normalized","补充检查 · 用同一组片段的同位置距离总和除以错位距离总和，普通联合为 "+fmt(guard.ratios.joint)+"，配对与投影为 "+fmt(guard.ratios.both)+"。差值 "+fmt(guard.delta)+"，按人配对的 95% 区间为 "+guard.ci.map(fmt).join(" 至 ")+"。");
+  put("stable","在 "+r.stable+" 个加噪前后均无错误的注入段中，普通联合与配对加投影的预测次数平均绝对变化分别为 "+fmt(a.drift)+" 和 "+fmt(b.drift)+"。隐藏层距离与预测漂移需要分开判断。");
+ }
+}
+function log(){
+ $("layers").replaceChildren();
+ data.grad[$("method").value][+$("epoch").value].forEach((v,i)=>add("layers",[i===4?"融合层":"卷积块 "+(i+1),v.negative+" / "+v.n,pct(v.negative/v.n),v.residual,v.norm_ratio.toFixed(3),pct(v.removed)]));
+}
+function option(id,v,name){const o=document.createElement("option");o.value=v;o.textContent=name;$(id).append(o)}
+const iso=data.isolation.results;
+for(const [m,label] of Object.entries({oldjoint:"上一版联合训练",joint:"普通联合",both:"配对与投影",coarse:"隔离 · 隐藏特征与原五频带",spectrum:"隔离 · 仅频谱",isolated:"隔离 · 隐藏特征与细分频谱"})){
+ const v=iso.models[m];add("isolation",[label,fmt(v.macro),v.hits,fmt(v.auc)],m==="isolated"?"focus":m==="joint"?"base":"");
+}
+put("branch","隔离联合输入相对普通联合的宏 F1 差值为 "+fmt(iso.difference)+"，95% 区间为 "+iso.ci.map(fmt).join(" 至 ")+"。核对 "+data.isolation.identical+" 个逐秒输出，计数与冻结的单任务网络逐项一致。");
+function sample(){
+ const v=data.cases[+$("sample").value],c=$("traces").getContext("2d"),keys=["original","db12","db6","db0"];
+ const range=Math.max(.001,...keys.flatMap(k=>v.traces[k].x.map(Math.abs)));
+ put("caseTitle",v.record+"　起点 "+Math.floor(v.at/60)+" 分 "+v.at%60+" 秒　·　"+["","基线漂移","肌电干扰","电极运动"][v.kind]);
+ c.clearRect(0,0,1500,680);c.font="22px sans-serif";c.lineWidth=2;
+ keys.forEach((k,j)=>{
+  const t=v.traces[k],y=85+j*170;
+  c.fillStyle="#17394b";c.fillText(["原样","12 dB","6 dB","0 dB"][j],10,y-26);c.fillText("错误 "+t.actual+" 次",10,y+4);c.fillText(t.rank.join(" / "),10,y+34);
+  c.strokeStyle="#1c495c";c.beginPath();t.x.forEach((a,i)=>c[i?"lineTo":"moveTo"](145+i*1340/t.x.length,y-54*a/range));c.stroke();
+  for(const [marks,color,dy] of [[v.ref,"#007667",-76],[t.marks,"#c35116",63]]){
+   c.fillStyle=color;marks.forEach(time=>c.fillRect(145+time*134,y+dy,4,14));
+  }
+ });
+}
+if(data.cases?.length){
+ $("cases").hidden=false;data.cases.forEach((v,i)=>option("sample",i,v.record+" · "+({both:"仅配对与投影命中",joint:"仅普通联合命中",hit:"两者命中",miss:"两者漏掉"})[v.key]));
+ $("sample").onchange=sample;sample();
+}
+for(let i=1;i<=8;i++)option("epoch",i,"第 "+i+" 轮");
+$("db").onchange=$("scene").onchange=$("slots").onchange=update;
+$("method").onchange=$("epoch").onchange=log;update();log();
+</script></body></html>

@@ -38,6 +38,13 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
+      if(url==="/api/records/1/isolated-scores")return result({
+        rates:[1,2,1].map(n=>[Array.from({length:10},(_,i)=>i===3?n:0),Array(10).fill(0)]),
+        prob:[[.12,.2,.2,.48],[.6,.2,.1,.1],[.7,.1,.1,.1]]});
+      if(url==="/api/records/1/robust-scores"){
+        const make=(v,k)=>({rates:v.map(n=>[Array.from({length:10},(_,i)=>i===k?n:0),Array(10).fill(0)])});
+        return result({both:make([1,3,2],8),joint:make([3,1,2],2)});
+      }
       if(url==="/api/records/1/multi-scores")return result({
         rates:[3,1,2].map(n=>[Array.from({length:10},(_,i)=>i===6?n:0),Array(10).fill(0)]),
         prob:[[.5,.2,.2,.1],[.1,.8,.1,0],[.7,.1,.1,.1]]});
@@ -161,6 +168,47 @@ test("Deep scoring loads once, reorders and restores original second bins",async
   ui.sort.value="cnn";ui.sort.onchange();await flush();
   assert.equal(ui.deepPanel.hidden,true);
   assert.match(ui.peakSecond.textContent,/00:04/);
+});
+test("Isolated classifier uses the frozen count heatmap and independent cache",async()=>{
+  const {ui,calls,read}=await app();
+  await read("loadRecord(1)");
+  ui.budget.value="10%";
+  for(const m of ["multi","isoError","isoNoise","multi"]){
+    ui.sort.value=m;ui.sort.onchange();await flush();
+    if(m==="isoError"){
+      assert.deepEqual([...read("queue")],[1]);
+      assert.match(ui.peakSecond.textContent,/00:13/);
+    }
+    if(m==="isoNoise"){
+      assert.deepEqual([...read("queue")],[0]);
+      assert.match(ui.multiSummary.textContent,/冻结计数网络.*电极运动/);
+    }
+  }
+  assert.doesNotMatch(ui.multiSummary.textContent,/冻结/);
+  assert.equal(calls.filter(c=>c.url.endsWith("isolated-scores")).length,1);
+});
+test("Paired and ordinary models compare ranks and heatmaps without sharing the previous panel",async()=>{
+  const {ui,calls,read}=await app();
+  await read("loadRecord(1)");
+  ui.budget.value="10%";
+  for(const m of ["cnn","both","jointBase","multi"]){
+    ui.sort.value=m;ui.sort.onchange();await flush();
+    if(m==="both"){
+      assert.deepEqual([...read("queue")],[1]);
+      assert.equal(ui.countPanel.hidden,true);
+      assert.equal(ui.pairPanel.hidden,false);
+      assert.match(ui.pairChange.textContent,/仅配对与投影/);
+      assert.match(ui.peakSecond.textContent,/00:18/);
+    }
+    if(m==="jointBase"){
+      assert.deepEqual([...read("queue")],[0]);
+      assert.match(ui.pairChange.textContent,/仅普通联合/);
+      assert.match(ui.peakSecond.textContent,/00:02/);
+    }
+  }
+  assert.equal(calls.filter(c=>c.url.endsWith("robust-scores")).length,1);
+  assert.equal(ui.pairPanel.hidden,true);
+  assert.equal(ui.multiPanel.hidden,false);
 });
 test("Separate noise and error queues share one inference and restore the old heatmap",async()=>{
   const {ui,read,calls}=await app();

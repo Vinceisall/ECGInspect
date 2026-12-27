@@ -20,6 +20,9 @@ from guard_model import assess
 from ood_demo import build as ood_page
 from multi_model import explain as multi_scores
 from multi_demo import build as multi_page
+from robust_demo import build as robust_page
+from robust_model import explain as robust_scores
+from isolated_model import explain as isolated_scores
 from count_calibration import preview as calibration_preview
 import numpy as np
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
@@ -28,7 +31,7 @@ from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
-VERSION = "0.13.0"
+VERSION = "0.14.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -92,6 +95,10 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/robust")
+    def robust_replay():
+        return HTMLResponse(robust_page())
 
     @api.get("/multi")
     def multi_replay():
@@ -211,6 +218,16 @@ def make_app(filename=None, port=PORT):
                  for key in ("primary","secondary")]
         signal = np.frombuffer(raw,dtype="<f4")
         return encode(signal, *peaks, len(rows)), signal
+
+    @api.get("/api/records/{rid}/isolated-scores")
+    def isolated_record(rid:RecordId):
+        with guard:
+            return isolated_scores(*model_input(rid))
+
+    @api.get("/api/records/{rid}/robust-scores")
+    def robust_record(rid:RecordId):
+        with guard:
+            return robust_scores(*model_input(rid))
 
     @api.get("/api/records/{rid}/multi-scores")
     def multi_record(rid:RecordId):

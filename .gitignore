@@ -13,6 +13,7 @@ ECGInspect-Risk.html
 ECGInspect-Deep.html
 ECGInspect-OOD.html
 ECGInspect-Multi.html
+ECGInspect-Robust.html
 .mpl/
 *.log
 runtime/

@@ -88,7 +88,11 @@ dialog::backdrop{background:#102e3b70}
 #countPanel summary{cursor:pointer;color:#14675f;font-weight:600}
 #countPanel .between{margin-top:8px;flex-wrap:wrap}
 .nav{gap:14px;padding-block:6px}
-#multiReplay{color:#78e7cf}
+#pairPanel{background:#f1f5fa;color:#24456b;padding:10px 14px;margin-top:10px;border-radius:8px}
+.pairHeads{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.pairHeads span{flex:1;min-width:175px;border-left:3px solid #51749e;padding:4px 9px;background:#fff}
+.pairHeads span+span{border-color:#13847a}
+#robustReplay,#multiReplay{color:#78e7cf}
 #multiPanel{padding:10px 12px;background:#eff8f7;border-radius:6px;margin:10px 0;color:#195154}
 #noiseBars{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:8px}
 #noiseBars span{font-size:13px;padding-bottom:6px;background:linear-gradient(to right,#118882 var(--share),#d0e6e5 var(--share)) bottom/100% 4px no-repeat}
