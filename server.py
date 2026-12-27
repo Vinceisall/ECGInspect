@@ -12,6 +12,8 @@ from adaptive_demo import render as adaptive_page
 from wave_infer import symmetric
 from wave_features import encode
 from transfer_model import adapt
+from risk_model import report as risk_report
+from risk_demo import build as risk_page
 from count_calibration import preview as calibration_preview
 import numpy as np
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
@@ -20,7 +22,7 @@ from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -84,6 +86,10 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/risk")
+    def risk_replay():
+        return HTMLResponse(risk_page())
 
     @api.get("/studio.js")
     def script():
@@ -189,8 +195,10 @@ def make_app(filename=None, port=PORT):
                      for key in ("primary","secondary")]
             channels = encode(np.frombuffer(raw,dtype="<f4"), *peaks, len(rows))
             bins = symmetric(channels)
-            adjusted, info = adapt(channels, bins.sum((1,2)).astype(float))
+            scores = bins.sum((1,2)).astype(float)
+            adjusted, info = adapt(channels, scores)
             return {"model":"wave-v1", "bins":bins.tolist(), "calibration":calibration_preview(bins),
+                    "risk":risk_report(channels,scores),
                     "transfer":dict(info, windows=adjusted.tolist(), total=float(adjusted.sum()))}
 
     @api.put("/api/records/{rid}/windows/{index}")

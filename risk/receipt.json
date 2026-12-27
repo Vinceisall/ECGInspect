@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-27T13:04:38+00:00",
+  "lock": "d3f16bc88d81c7e1368be9ec12e9143d02ca91da02e04368206d2f8851beb92b",
+  "results": {
+    "blocks.csv": "d65f178c8e6432d03e6ca6638524f3d800aa09a9603a656fc13d083e3e5de7ff",
+    "changes.csv": "249eebf5c1ff84d07cca6318f96803ec5e1b75f5909d006f7ae7720ce5745968",
+    "intervals.csv": "73ff29fcb8b26b11c2bacc402da5c94c33a288afa302e0e8abf5d6337eb3559d",
+    "summary.json": "2880104b36a10213abec73052c18d6bf519a510af6c3344f9b7d92c75c4f0cd1"
+  }
+}

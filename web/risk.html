@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 风险决策实验</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#edf3f5;color:#193c4b}
+header{background:#112f42;color:white;padding:28px 0 32px}main,.wrap{max-width:1100px;margin:auto;width:94%}
+small,label{font-size:14px}small{color:#7be4cc;letter-spacing:1.3px}
+h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(24px,4vw,35px)}h2{font-size:21px}
+section{margin:18px 0;padding:clamp(14px,3vw,28px);background:white;border:1px solid #dce6ea;border-radius:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+select,input{padding:7px 10px;border-radius:6px;border:1px solid #97b0bb;color:#174051;font:inherit}
+input{width:85px}p{color:#526975}header p{color:#c2d7de}
+.box{background:#eaf7f4;padding:12px 16px;border-left:4px solid #08806d;color:#14574f;margin:12px 0}
+.scroll{overflow:auto;max-height:310px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid #e3ebee}th{position:sticky;top:0;background:#f1f6f8;z-index:1;font-weight:500}
+td:first-child,th:first-child{text-align:left}tr.em{color:#006756;font-weight:bold}
+.bad{color:#a04119;background:#fff6ee}tr:hover{background:#f7fafb}
+.line{position:relative;height:16px;width:100%;min-width:105px;background:#f4f7f9;border-radius:4px}
+.line i,.line b{position:absolute;top:4px;height:8px;border-radius:4px;background:#74cabc}
+.line b{width:4px;margin-left:-2px;background:#183952;height:16px;top:0}
+.bad b{background:#ae4111}
+footer{margin:20px 0 40px;color:#496372}summary{cursor:pointer;color:#07695b}
+</style>
+<header><div class="wrap"><small>ECGInspect　 /　07　不确定性估计</small>
+<div class="row"><h1>复核队列该换哪一段？</h1>
+<label>数据集　<select id="dataset"><option value="st">长程 ST · 80 人</option><option value="long">MIT-BIH 长程 · 7 条记录</option></select></label></div>
+<p id="scope"></p></div></header>
+<main>
+<section>
+<div class="row"><h2>01　同样的复核名额，四种选法</h2><label>每半小时复核 <select id="budget"><option value="5">5% · 9 段</option><option value="10" selected>10% · 18 段</option><option value="20">20% · 36 段</option><option value="30">30% · 54 段</option></select></label></div>
+<p>每段十秒。以原始卷积队列为基准，每块多覆盖的错误计入收益，少覆盖的计入损失，分别累计。</p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>覆盖次数</th><th>覆盖率</th><th>换入段数</th><th>收益</th><th>损失</th><th>变差块数</th></tr></thead><tbody id="methods"></tbody></table></div>
+<div id="finding" class="box"></div>
+<details><summary>逐块核对覆盖次数</summary><div class="scroll"><table><thead><tr><th>记录 / 起始分钟</th><th>有效段</th><th>实测</th><th>卷积</th><th>自适应</th><th>均值</th><th>风险</th><th>换入 / 提议</th></tr></thead><tbody id="blocks"></tbody></table></div></details>
+</section>
+<section>
+<div class="row"><h2>02　换位证据 · 固定 10% 预算</h2>
+<label>筛选 <select id="filter"><option value="change">有得失</option><option value="yes">已换入</option><option value="no">保留原段</option><option value="all">全部提议</option></select></label></div>
+<p>同一对片段交给 128 个重训的校正层。候选减原段的预测差值在第 10 百分位仍大于零才换入。支持票数只表示模型的一致程度。末列显示若换入会多覆盖多少次错误。</p>
+<div id="balance" class="box"></div>
+<div class="scroll"><table><thead><tr><th>记录 / 起始分钟</th><th>候选 / 原段¹</th><th>支持票</th><th>差值 P10</th><th>决策</th><th>换入净增</th></tr></thead><tbody id="changes"></tbody></table></div>
+<p>¹ 时间从本块起点算起。主分析只用长程 ST 的 10% 预算，其余为补充比较。</p>
+</section>
+<section>
+<div class="row"><h2>03　半小时总错误数 · 名义 90% 区间</h2><label>区间 <select id="kind"><option value="scaled">随预测值缩放</option><option value="plain">固定半径</option></select></label></div>
+<p>历史校准使用长程 ST 的 40 人。下表只计其余受试者及第二库中完整可评分的块。区间评分同时惩罚过宽和漏掉实测值，越低越好。</p>
+<div id="performance" class="box"></div>
+<div class="row"><b>探索性模拟 · 检测错误次数是否达到阈值？</b><label>阈值 <input id="threshold" type="number" value="10" min="1" max="10000" step="1"> 次</label></div>
+<p id="triage"></p><div class="box" id="matched"></div>
+<div class="scroll"><table><thead><tr><th>记录 / 起始分钟</th><th>预测</th><th>区间</th><th>实测</th><th>区间与实测点</th><th>区间判断</th></tr></thead><tbody id="bands"></tbody></table></div>
+<p id="axis"></p>
+</section>
+<footer>ECGInspect v0.10　·　仅用派生统计量。检测错误为 XQRS 漏检与误检之和。两库曾用于早期研究，本次使用后续时段。结果不代表疾病风险或临床表现。</footer>
+</main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const percent=n=>(100*n).toFixed(2)+"%";
+const signed=n=>n>0?"+"+n:n;
+const label=r=>r.record+" / "+r.block*30;
+const clock=i=>[Math.floor(i/6),i*10%60].map(x=>String(x).padStart(2,"0")).join(":");
+const row=(cells,cls="")=>'<tr class="'+cls+'">'+cells.map(v=>"<td>"+v+"</td>").join("")+"</tr>";
+function render(){
+ const db=$("dataset").value,b=$("budget").value,report=data.summary[db],s=report[b],m=s.methods;
+ const pick=r=>r.cohort===db;
+ $("scope").textContent=(db==="st"?"每人首条记录，第 120–150 分钟":"每条第 7–13 小时，按原始记录分组")+" · "+s.blocks+" 块 · "+s.actual+" 次可评价错误";
+ $("methods").innerHTML=Object.entries({cnn:"原始卷积",adaptive:"全部换入",mean:"差值均值 > 0",risk:"差值 P10 > 0"}).map(([k,title])=>{
+   const t=m[k];return row([title,t.covered,percent(t.coverage),t.swaps,t.gained,t.lost,t.worse],k==="risk"?"em":"");
+ }).join("");
+ $("finding").textContent="风险规则比全部换入少换 "+(m.adaptive.swaps-m.risk.swaps)+" 段，覆盖变化 "+signed(m.risk.covered-m.adaptive.covered)+" 次。每块平均损失减少 "+s.mean_loss_reduction.toFixed(3)+" 次，分组重抽样 95% 区间 ["+s.ci.map(v=>v.toFixed(3)).join(", ")+"]。";
+ $("blocks").innerHTML=data.blocks.filter(r=>pick(r)&&r.budget===b).map(r=>row([label(r),r.valid,r.actual,r.cnn,r.adaptive,r.mean,r.risk,r.accepted+" / "+r.proposed])).join("");
+ const f=$("filter").value,a=report.accepted,z=report.rejected;
+ $("balance").textContent="已换入 "+a.n+" 对，合计 "+signed(a.net)+" 次。保留原段 "+z.n+" 对，若全部换入则合计 "+signed(z.net)+" 次。";
+ $("changes").innerHTML=data.changes.filter(pick).filter(r=>f==="all"||(f==="change"?+r.true_gain!==0:(r.accepted==="True")===(f==="yes"))).map(r=>row([label(r),clock(r.incoming)+" / "+clock(r.outgoing),r.votes+" / 128",Number(r.lower).toPrecision(4),r.accepted==="True"?"换入":"保留原段",signed(+r.true_gain)],r.true_gain<0?"bad":"")).join("");
+ const k=$("kind").value+"_",bands=data.intervals.filter(pick).sort((a,b)=>a[k+"hit"]-b[k+"hit"]||b.actual-a.actual);
+ const t=report.intervals[$("kind").value],n=bands.length;
+ $("performance").textContent="覆盖 "+Math.round(t.hit*n)+" / "+n+" 块（"+percent(t.hit)+"），平均宽度 "+t.width.toFixed(2)+" 次，平均区间评分 "+t.score.toFixed(2)+"。";
+ const max=Math.max(1,...bands.flatMap(r=>[+r.actual,+r[k+"hi"]]));
+ const h=Number($("threshold").value),ok=Number.isInteger(h)&&h>0&&h<=10000;
+ let defer=0,wrong=0,point=0,kept=0;
+ $("bands").innerHTML=bands.map(r=>{
+   const lo=+r[k+"lo"],hi=+r[k+"hi"],y=+r.actual,answer=lo>=h?true:hi<h?false:null;
+   const truth=y>=h,err=(+r.mu>=h)!==truth;
+   if(err)point++;
+   if(answer===null)defer++;else{if(answer!==truth)wrong++;if(err)kept++}
+   const bar='<div class="line"><i style="left:'+percent(lo/max)+';width:'+percent((hi-lo)/max)+'"></i><b style="left:'+percent(y/max)+'"></b></div>';
+   return row([label(r),Number(r.mu).toFixed(1),lo+" – "+hi,y,bar,!ok?"—":answer===null?"暂缓":(answer?"达到":"未达到")+(answer!==truth?" ×":"")],+r[k+"hit"]?"":"bad");
+ }).join("");
+ $("triage").textContent=ok?"点预测在全部 "+n+" 块中错判 "+point+" 块。区间跨过阈值时暂缓，共 "+defer+" 块。其余 "+(n-defer)+" 块中，区间错判 "+wrong+" 块，点预测错判 "+kept+" 块。暂缓需要额外核查。":"请输入 1 至 10000 的整数";
+ const distance=r=>Math.abs(+r.mu-h);
+ const equal=[...bands].sort((a,b)=>distance(b)-distance(a)||a.record.localeCompare(b.record)||a.block-b.block).slice(0,n-defer);
+ const misses=equal.filter(r=>(+r.mu>=h)!==(+r.actual>=h)).length;
+ $("matched").textContent=ok?"相同暂缓数下，优先暂缓点预测最靠近阈值的块，剩余错判 "+misses+" 块。若在全库等概率随机暂缓，预计剩余错判 "+(point*(n-defer)/n).toFixed(2)+" 块。以上对照只用于离线分析。":"请先设置阈值";
+ $("axis").textContent="横轴统一为 0 至 "+max+" 次。橙色行表示实测落在区间外，× 表示阈值判断错误。阈值由演示者指定，未作临床验证。";
+}
+for(const id of ["dataset","budget","filter","kind"])$(id).onchange=render;
+$("threshold").oninput=render;
+render();
+</script>
+</html>

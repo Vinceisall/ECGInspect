@@ -117,20 +117,27 @@ function byMethod(data,m){
     (m==="hybrid"?rows[b].score-rows[a].score:0)||a-b);
 }
 function plan(data,m,b){
-  const sorted=byMethod(data,m), selected=sorted.slice(0,Math.ceil(data.windows*parseInt(b,10)/100));
+  const sorted=m==="risk"?data.risk.plans[parseInt(b,10)].order:byMethod(data,m);
+  const selected=sorted.slice(0,Math.ceil(data.windows*parseInt(b,10)/100));
   return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]];
 }
 const sumRates=arr=>arr.reduce((a,b)=>a+b,0);
-const waveMode=m=>m==="cnn"||m==="transfer";
+const waveMode=m=>m==="cnn"||m==="transfer"||m==="risk";
 async function attachWave(data,method){
   if(!waveMode(method))return;
+  function checkRisk(source){
+    if(method==="risk"&&(!source.risk||!source.transfer))throw Error("请启动 v0.10 工作台并打开新版本的地址");
+  }
   if(data.segments[0]?.bins){
+    checkRisk(data);
     if(method==="transfer"&&!data.transfer)throw Error("请重启 v0.9 工作台并刷新页面");
     return;
   }
   const result=await request("/api/records/"+data.id+"/wave-scores");
   if(result.model!=="wave-v1"||result.bins.length!==data.windows)throw Error("卷积预测长度不符");
   if(method==="transfer"&&!result.transfer)throw Error("请重启 v0.9 工作台并刷新页面");
+  checkRisk(result);
+  data.risk=result.risk;
   data.transfer=result.transfer;
   data.calibration=result.calibration;
   // Frozen low-count exponent from calibration/later/lock.json.
@@ -138,7 +145,7 @@ async function attachWave(data,method){
   data.guardedTotal=0;
   data.segments.forEach((s,i)=>{
     s.bins=result.bins[i];s.cnn=sumRates(s.bins[0])+sumRates(s.bins[1]);
-    s.transfer=result.transfer?.windows[i];
+    s.transfer=result.transfer?.windows[i];s.risk=s.transfer;
     s.guarded=s.cnn<1?s.cnn**exponent:s.cnn;
     data.guardedTotal+=s.guarded;
     s.seconds=s.bins[0].map((v,k)=>v+s.bins[1][k]);
@@ -206,13 +213,13 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=queue.length;$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",transfer:"自适应分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
   if(sort==="score"||waveMode(sort)||ratioMode(sort)){
-    const baseline=new Set(byMethod(record,sort==="transfer"?"cnn":"ratio").slice(0,queue.length));
+    const baseline=new Set(byMethod(record,["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
-    $("queueComparison").textContent=sort==="transfer"?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+    $("queueComparison").textContent=["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
       (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
   }
   $("queue").replaceChildren();
@@ -232,12 +239,29 @@ function scrollToCurrent(){
     if(y<0||y+current.offsetHeight>box.clientHeight)box.scrollTop+=y-box.clientHeight/2;
   }
 }
+function renderRisk(s){
+  const r=record.risk,p=r.plans[parseInt(budget,10)];
+  $("riskStatus").textContent=r.fallback?"记录过短或模板证据不足，保留卷积队列":
+    "换入 "+p.accepted+" 段 · 保留原段 "+(p.pairs.length-p.accepted)+" 对 · 共复核 "+p.k+" 段";
+  $("riskBounds").textContent=r.bounds?"本段校正分数 P10–P90　"+r.bounds[s.index].map(v=>v.toFixed(4)).join(" – "):"暂停估计分数范围";
+  $("riskTotal").textContent=r.interval?"半小时检测错误总数　"+r.total.toFixed(1)+" 次 · 名义 90% 预测区间 "+r.interval.join(" – ")+" 次":
+    "仅为模板充分的完整 180 段提供计数区间。";
+  $("riskPairs").replaceChildren();
+  $("riskDetails").hidden=!p.pairs.length;
+  for(const pair of p.pairs){
+    const line=text("div","");line.className="row";
+    const link=(msg,i)=>btn(msg+clock(i*10),()=>navigate(i));
+    line.append(text("b",pair.accepted?"换入":"保留原段"),link("候选 ",pair.incoming),link("原段 ",pair.outgoing),
+      text("span","支持 "+pair.votes+"/"+r.boot+" · 差值 P10 "+pair.lower.toPrecision(3)));
+    $("riskPairs").append(line);
+  }
+}
 function renderSignal(s){
   $("rank").textContent=(task?"本记录内排名 ":"第 ")+(order.indexOf(index)+1)+" / "+record.windows+" 位　·　"+(queue.includes(index)?"队列内":"队列外");
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
   const cnn=!task&&waveMode(sort),key=cnn?sort:"score";
-  $("modelLabel").textContent=cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
+  $("modelLabel").textContent=cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+s.peak)+" – "+clock(index*10+s.peak+1);
@@ -253,8 +277,11 @@ function renderSignal(s){
         "一致标记 "+t.anchors+" 个 · 典型 RR "+t.rr_ms+" ms · 模板一致性 "+t.consistency.toFixed(2))+
         " · 全记录 "+c.raw.toFixed(1)+" → "+t.total.toFixed(1)+" 次";
     }
-    $("countPanel").hidden=!c||active;
-    if(c&&!active){
+    const risk=sort==="risk";
+    $("riskPanel").hidden=!risk;
+    if(risk)renderRisk(s);
+    $("countPanel").hidden=!c||active||risk;
+    if(c&&!active&&!risk){
       const pair=(x,y)=>x.toFixed(2)+" → "+y.toFixed(2)+" 次";
       const updateCounts=()=>{
         const guard=$("calKind").value!=="power";
@@ -394,8 +421,12 @@ $("undo").onclick=()=>{if(undo.length){beats=undo.pop();changed();draw()}};
 $("edit").onchange=$("gqrs").onchange=draw;
 window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
-if(window.location.port==="8765"){
+if(window.location.port){
   request("/api/health").then(info=>{
+    if(/^0\.[0-9]\./.test(info.version)){
+      $("riskReplay").removeAttribute("href");
+      $("riskReplay").textContent="风险实验需重新启动工作台，打开新地址";
+    }
     if(/^0\.[0-5]\./.test(info.version))$("adaptiveReplay").href="http://127.0.0.1:8766/adaptive";
   }).catch(()=>{});
 }

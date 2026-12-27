@@ -1,0 +1,704 @@
+{
+  "st": {
+    "10": {
+      "groups": 80,
+      "blocks": 80,
+      "valid": 14397,
+      "actual": 1936,
+      "mean_loss_reduction": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 838,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.43285123966942146,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.0068872898261612995,
+            0.0025446915407384306
+          ]
+        },
+        "adaptive": {
+          "covered": 843,
+          "swaps": 175,
+          "lost": 1,
+          "gained": 6,
+          "worse": 1,
+          "better": 3,
+          "coverage": 0.43543388429752067,
+          "diff_vs_cnn": [
+            -0.0025446915407384327,
+            0.006887289826161296
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 843,
+          "swaps": 165,
+          "lost": 1,
+          "gained": 6,
+          "worse": 1,
+          "better": 3,
+          "coverage": 0.43543388429752067,
+          "diff_vs_cnn": [
+            -0.0025446915407384327,
+            0.006887289826161296
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 842,
+          "swaps": 90,
+          "lost": 1,
+          "gained": 5,
+          "worse": 1,
+          "better": 2,
+          "coverage": 0.43491735537190085,
+          "diff_vs_cnn": [
+            -0.0037106325428461215,
+            0.00408747264037164
+          ],
+          "diff_vs_adaptive": [
+            -0.004914307500514397,
+            0.0
+          ]
+        }
+      }
+    },
+    "5": {
+      "groups": 80,
+      "blocks": 80,
+      "valid": 14397,
+      "actual": 1936,
+      "mean_loss_reduction": 0.1,
+      "ci": [
+        0.025,
+        0.1875
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 572,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.29545454545454547,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.009710160042475727,
+            0.019070403003445778
+          ]
+        },
+        "adaptive": {
+          "covered": 566,
+          "swaps": 77,
+          "lost": 12,
+          "gained": 6,
+          "worse": 8,
+          "better": 3,
+          "coverage": 0.29235537190082644,
+          "diff_vs_cnn": [
+            -0.019070403003445778,
+            0.009710160042475706
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 568,
+          "swaps": 68,
+          "lost": 11,
+          "gained": 7,
+          "worse": 7,
+          "better": 3,
+          "coverage": 0.29338842975206614,
+          "diff_vs_cnn": [
+            -0.016827302631578948,
+            0.016225088135837097
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.008021928001032236
+          ]
+        },
+        "risk": {
+          "covered": 573,
+          "swaps": 33,
+          "lost": 4,
+          "gained": 5,
+          "worse": 4,
+          "better": 1,
+          "coverage": 0.2959710743801653,
+          "diff_vs_cnn": [
+            -0.009934599898792106,
+            0.01780013416235086
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.014388489208633094
+          ]
+        }
+      }
+    },
+    "20": {
+      "groups": 80,
+      "blocks": 80,
+      "valid": 14397,
+      "actual": 1936,
+      "mean_loss_reduction": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 1161,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.5996900826446281,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.007396723646723646,
+            0.0
+          ]
+        },
+        "adaptive": {
+          "covered": 1167,
+          "swaps": 335,
+          "lost": 0,
+          "gained": 6,
+          "worse": 0,
+          "better": 3,
+          "coverage": 0.6027892561983471,
+          "diff_vs_cnn": [
+            0.0,
+            0.0073967236467236425
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 1167,
+          "swaps": 318,
+          "lost": 0,
+          "gained": 6,
+          "worse": 0,
+          "better": 3,
+          "coverage": 0.6027892561983471,
+          "diff_vs_cnn": [
+            0.0,
+            0.0073967236467236425
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 1162,
+          "swaps": 152,
+          "lost": 0,
+          "gained": 1,
+          "worse": 0,
+          "better": 1,
+          "coverage": 0.6002066115702479,
+          "diff_vs_cnn": [
+            0.0,
+            0.004914307500514393
+          ],
+          "diff_vs_adaptive": [
+            -0.00432905641038461,
+            0.0
+          ]
+        }
+      }
+    },
+    "30": {
+      "groups": 80,
+      "blocks": 80,
+      "valid": 14397,
+      "actual": 1936,
+      "mean_loss_reduction": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 1375,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.7102272727272727,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.0006722689075630252,
+            0.0
+          ]
+        },
+        "adaptive": {
+          "covered": 1376,
+          "swaps": 467,
+          "lost": 0,
+          "gained": 1,
+          "worse": 0,
+          "better": 1,
+          "coverage": 0.7107438016528925,
+          "diff_vs_cnn": [
+            0.0,
+            0.0006722689075630252
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 1376,
+          "swaps": 440,
+          "lost": 0,
+          "gained": 1,
+          "worse": 0,
+          "better": 1,
+          "coverage": 0.7107438016528925,
+          "diff_vs_cnn": [
+            0.0,
+            0.0006722689075630252
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 1375,
+          "swaps": 238,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.7102272727272727,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.0006722689075630252,
+            0.0
+          ]
+        }
+      }
+    },
+    "intervals": {
+      "n": 40,
+      "scaled": {
+        "hit": 0.95,
+        "width": 5.9,
+        "score": 14.9
+      },
+      "plain": {
+        "hit": 0.925,
+        "width": 10.675,
+        "score": 19.675
+      }
+    },
+    "accepted": {
+      "n": 90,
+      "net": 4,
+      "positive": 2,
+      "negative": 1
+    },
+    "rejected": {
+      "n": 85,
+      "net": 1,
+      "positive": 1,
+      "negative": 0
+    }
+  },
+  "long": {
+    "10": {
+      "groups": 7,
+      "blocks": 84,
+      "valid": 15118,
+      "actual": 523,
+      "mean_loss_reduction": 0.011904761904761904,
+      "ci": [
+        0.0,
+        0.03571428571428571
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 419,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.8011472275334608,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.041379310344827586,
+            0.0
+          ]
+        },
+        "adaptive": {
+          "covered": 424,
+          "swaps": 187,
+          "lost": 1,
+          "gained": 6,
+          "worse": 1,
+          "better": 4,
+          "coverage": 0.8107074569789675,
+          "diff_vs_cnn": [
+            0.0,
+            0.041379310344827586
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 424,
+          "swaps": 182,
+          "lost": 1,
+          "gained": 6,
+          "worse": 1,
+          "better": 4,
+          "coverage": 0.8107074569789675,
+          "diff_vs_cnn": [
+            0.0,
+            0.041379310344827586
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 423,
+          "swaps": 103,
+          "lost": 0,
+          "gained": 4,
+          "worse": 0,
+          "better": 4,
+          "coverage": 0.8087954110898662,
+          "diff_vs_cnn": [
+            0.0,
+            0.03088803088803089
+          ],
+          "diff_vs_adaptive": [
+            -0.015444911961939825,
+            0.0071174377224199285
+          ]
+        }
+      }
+    },
+    "5": {
+      "groups": 7,
+      "blocks": 84,
+      "valid": 15118,
+      "actual": 523,
+      "mean_loss_reduction": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 327,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.6252390057361377,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.012195121951219513,
+            -0.0015174506828528073
+          ]
+        },
+        "adaptive": {
+          "covered": 330,
+          "swaps": 93,
+          "lost": 0,
+          "gained": 3,
+          "worse": 0,
+          "better": 3,
+          "coverage": 0.6309751434034416,
+          "diff_vs_cnn": [
+            0.0015174506828528073,
+            0.012195121951219513
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 329,
+          "swaps": 87,
+          "lost": 0,
+          "gained": 2,
+          "worse": 0,
+          "better": 2,
+          "coverage": 0.6290630975143403,
+          "diff_vs_cnn": [
+            0.0,
+            0.012096774193548387
+          ],
+          "diff_vs_adaptive": [
+            -0.0042195206715410416,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 329,
+          "swaps": 53,
+          "lost": 0,
+          "gained": 2,
+          "worse": 0,
+          "better": 2,
+          "coverage": 0.6290630975143403,
+          "diff_vs_cnn": [
+            0.0,
+            0.012096774193548387
+          ],
+          "diff_vs_adaptive": [
+            -0.0042195206715410416,
+            0.0
+          ]
+        }
+      }
+    },
+    "20": {
+      "groups": 7,
+      "blocks": 84,
+      "valid": 15118,
+      "actual": 523,
+      "mean_loss_reduction": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 496,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.9483747609942639,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.034482758620689655,
+            -0.001116009286509705
+          ]
+        },
+        "adaptive": {
+          "covered": 501,
+          "swaps": 335,
+          "lost": 0,
+          "gained": 5,
+          "worse": 0,
+          "better": 4,
+          "coverage": 0.9579349904397706,
+          "diff_vs_cnn": [
+            0.001116009286509704,
+            0.034482758620689655
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 501,
+          "swaps": 325,
+          "lost": 0,
+          "gained": 5,
+          "worse": 0,
+          "better": 4,
+          "coverage": 0.9579349904397706,
+          "diff_vs_cnn": [
+            0.001116009286509704,
+            0.034482758620689655
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 497,
+          "swaps": 196,
+          "lost": 0,
+          "gained": 1,
+          "worse": 0,
+          "better": 1,
+          "coverage": 0.9502868068833652,
+          "diff_vs_cnn": [
+            0.0,
+            0.010067961494135977
+          ],
+          "diff_vs_adaptive": [
+            -0.028735632183908046,
+            0.0
+          ]
+        }
+      }
+    },
+    "30": {
+      "groups": 7,
+      "blocks": 84,
+      "valid": 15118,
+      "actual": 523,
+      "mean_loss_reduction": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "methods": {
+        "cnn": {
+          "covered": 520,
+          "swaps": 0,
+          "lost": 0,
+          "gained": 0,
+          "worse": 0,
+          "better": 0,
+          "coverage": 0.994263862332696,
+          "diff_vs_cnn": [
+            0.0,
+            0.0
+          ],
+          "diff_vs_adaptive": [
+            -0.010679522939309414,
+            0.0
+          ]
+        },
+        "adaptive": {
+          "covered": 522,
+          "swaps": 466,
+          "lost": 0,
+          "gained": 2,
+          "worse": 0,
+          "better": 2,
+          "coverage": 0.9980879541108987,
+          "diff_vs_cnn": [
+            0.0,
+            0.010679522939309367
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "mean": {
+          "covered": 522,
+          "swaps": 448,
+          "lost": 0,
+          "gained": 2,
+          "worse": 0,
+          "better": 2,
+          "coverage": 0.9980879541108987,
+          "diff_vs_cnn": [
+            0.0,
+            0.010679522939309367
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk": {
+          "covered": 522,
+          "swaps": 265,
+          "lost": 0,
+          "gained": 2,
+          "worse": 0,
+          "better": 2,
+          "coverage": 0.9980879541108987,
+          "diff_vs_cnn": [
+            0.0,
+            0.010679522939309367
+          ],
+          "diff_vs_adaptive": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "intervals": {
+      "n": 83,
+      "scaled": {
+        "hit": 0.9397590361445783,
+        "width": 7.253012048192771,
+        "score": 20.02409638554217
+      },
+      "plain": {
+        "hit": 0.963855421686747,
+        "width": 11.771084337349398,
+        "score": 25.02409638554217
+      }
+    },
+    "accepted": {
+      "n": 103,
+      "net": 4,
+      "positive": 4,
+      "negative": 0
+    },
+    "rejected": {
+      "n": 84,
+      "net": 1,
+      "positive": 1,
+      "negative": 1
+    }
+  }
+}

@@ -9,6 +9,7 @@ ECGInspect-Batch.html
 ECGInspect-Adaptive.html
 ECGInspect-Calibration.html
 ECGInspect-Transfer.html
+ECGInspect-Risk.html
 .mpl/
 *.log
 runtime/

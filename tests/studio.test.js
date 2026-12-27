@@ -38,7 +38,9 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
-      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",transfer:{windows:[3,2,1],total:6,anchors:28,rr_ms:750,consistency:.9},calibration:{raw:9,estimate:6,windows:[3,1,2]},
+      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",
+        risk:{plans:{10:{order:[0,2,1],accepted:0,k:1,pairs:[{incoming:1,outgoing:0,votes:112,lower:-.04,accepted:false}]}},
+          boot:128,bounds:[[1,3],[1,2],[0,2]],interval:null},transfer:{windows:[3,2,1],total:6,anchors:28,rr_ms:750,consistency:.9},calibration:{raw:9,estimate:6,windows:[3,1,2]},
         bins:[3,1,2].map(n=>[Array.from({length:10},(_,i)=>i===4?n:0),Array(10).fill(.1)])});
       if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
       if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
@@ -123,6 +125,14 @@ test("CNN highlights the peak second and reuses cached predictions",async()=>{
   assert.equal(ui.countPanel.hidden,true);
   assert.match(ui.transferDelta.textContent,/4.000 → 3.000/);
   assert.match(ui.transferContext.textContent,/一致标记 28/);
+  ui.sort.value="risk";ui.sort.onchange();await flush();
+  assert.equal(ui.transferPanel.hidden,true);
+  assert.equal(ui.riskPanel.hidden,false);
+  assert.match(ui.riskStatus.textContent,/保留原段 1 对/);
+  assert.match(ui.riskBounds.textContent,/1.0000 – 3.0000/);
+  assert.match(ui.riskTotal.textContent,/180 段/);
+  assert.equal(ui.riskPairs.children.length,1);
+  assert.deepEqual([...read("order")],[0,2,1]);
   assert.equal(calls.filter(r=>r.url.endsWith("/wave-scores")).length,1);
 });
 test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{
