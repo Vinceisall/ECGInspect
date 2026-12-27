@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from adaptive_demo import render as adaptive_page
 from wave_infer import explain
+from count_calibration import preview as calibration_preview
 import numpy as np
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
 from prepare import ROOT, DATA, STEP, DIGEST, DEMO_IDS
@@ -17,7 +18,7 @@ from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -182,7 +183,8 @@ def make_app(filename=None, port=PORT):
     def wave_scores(rid:RecordId):
         with guard:
             rows, raw = store.signal_input(rid)
-            return {"model":"wave-v1","bins":explain(rows,np.frombuffer(raw,dtype="<f4"))}
+            bins = explain(rows,np.frombuffer(raw,dtype="<f4"))
+            return {"model":"wave-v1", "bins":bins, "calibration":calibration_preview(bins)}
 
     @api.put("/api/records/{rid}/windows/{index}")
     def save(rid:RecordId,index:Index,edit:Edit):

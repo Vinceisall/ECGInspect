@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-27T08:25:31+00:00",
+  "lock": "25cabe696ca552cdc1ac1e133495c4b7ca3ff2792d3b318e3689ccb12d76f16b",
+  "results": {
+    "edb.json": "3930d2bcf609b473565d2a7685f8e2eeefff3f39f847e1be2c76e287bef0b391",
+    "first-bins.csv": "479c1dfcf0d5284b6793796213aefb9d2c33617552089294f0e45734bc13f590",
+    "first-records.csv": "04f274dec67dbdfabfcbbb75f89b24d55697356eb3245b371c3f8eb9ca70ec07",
+    "first.json": "ef449c3c1413135dc441ebb6dd54841fc2323e10326d8965f778db33590308d3",
+    "internal-bins.csv": "d3c5bd7ed1c0460f4d14d293ac326c304936a4573197b8676a9a4d09486826d1",
+    "internal-fits.json": "eff49872af8c9b3c423149f82b004287fe88fa7724cf7d1eb39e636b0a30db5e",
+    "internal-records.csv": "ae3768880cf33419ffd8bf14bb38afba2d7fb2217f6f29f94bfc54dc5bac01b9",
+    "internal.json": "6f01501a6d4e3884f0713c4f742ef8b754fd8d12f02842947342821a54a3ae69",
+    "local-fits.json": "c33213c9263f3461ae5036a56bd01d43fa83853696b77687e6f58f3e10791f83",
+    "next-bins.csv": "ea63c02f8a1a1aff2c5db578b05c239dd8e38b07d0c3b9a24d6728268be72f85",
+    "next-records.csv": "d8644c7ea629e81518540bd757b9e8b348ab9297f7444c7556a5dd0118c502b5",
+    "next.json": "0f9d81b1386abf4f8b85ab3eebde4cee42af79bd407bcb4d6c843a91bca2bb50"
+  }
+}

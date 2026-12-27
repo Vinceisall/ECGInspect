@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 预测校准实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#17334b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1070px;margin:32px auto;padding:0 18px}header{background:#113449;color:white;padding:18px 5%;font-weight:700}
+h1{font-size:28px;margin:10px 0}h2{font-size:18px;margin:0 0 10px}p{margin:8px 0;color:#496170}select,button{font:inherit;border:1px solid #b7cdd3;border-radius:6px;background:white;color:inherit;padding:7px 12px;cursor:pointer}
+nav,.grid{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}.grid section{flex:1;min-width:200px}section{background:white;border:1px solid #dbe4e6;padding:18px;border-radius:12px;margin:12px 0;overflow:auto}
+strong{display:block;font-size:23px;white-space:nowrap}em{font-style:normal;color:#087464}.down{color:#ad481f}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:7px;border-bottom:1px solid #e6ecee}th{background:#f1f6f6;position:sticky;top:0}td:first-child,th:first-child{text-align:left}i{height:7px;display:block;border-radius:4px;background:#6581a2;margin:3px 0}i:nth-child(2){background:#03977e}i:nth-child(3){background:#d68a2e}
+#list{max-height:390px;overflow:auto}label{display:grid;gap:4px}small{color:#536876}b{color:#087464}
+</style>
+<header>ECGInspect　 /　计数校准实验　 ·　v0.8</header>
+<main><h1>排在前面的片段，预计会有多少次检测错误？</h1>
+<p>每条记录分成 180 个十秒片段，取优先级最高的 18 段计算覆盖率。计数和偏差使用该场景的全部可评价片段。</p>
+<nav><label>实验场景<select id="set"><option value="later">长程房颤库 · 60–90 分钟</option><option value="audit">长程房颤库 · 首半小时审计后</option><option value="first">长程房颤库 · 首半小时原口径</option><option value="next">长程房颤库 · 30–60 分钟</option><option value="internal">欧洲 ST-T 库 · 逐人留出</option></select></label>
+<label>校准方式<select id="method"></select></label></nav>
+<p id="note"></p><div class="grid" id="stats"></div>
+<section><h2>按原始预测次数分组</h2>
+<p>每个区间展示段均次数。蓝色为原始值，绿色为校准值，橙色为参考值。条长按各行最大值归一化，只在同一行比较。</p>
+<table><thead><tr><th>原始分数区间</th><th>片段数</th><th>原始</th><th>校准</th><th>参考</th><th style="width:25%">相对长度</th></tr></thead><tbody id="bands"></tbody></table></section>
+<section><h2>逐条核对</h2><select id="order"><option value="asc">偏差恶化最多的在前</option><option value="desc">偏差改善最多的在前</option></select>
+<p id="gain"></p><div id="list"><table><thead><tr><th>记录</th><th>原始总数</th><th>校准总数</th><th>参考总数</th><th>原始偏差</th><th>校准偏差</th><th>偏差下降量</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<small>泊松偏差衡量每段预测与实际计数的差异，越小越好。总数接近时也可能在片段间分配错误。校准前后记录内顺序相同。模拟反馈来自既有参考标注，不能代表真人复核结果。仅供课程研究。</small>
+</main><script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id), fmt=(a,n=2)=>Number(a).toFixed(n);
+const methods={guarded:"保守校准 · 保留高分",smooth:"本库六折 · 分段平滑",power:"EDB 幂函数",scale:"EDB 比例",local_power:"本库六折 · 幂函数",local_scale:"本库六折 · 比例",feedback18:"前半小时 · 18 段反馈",feedback180:"前半小时 · 全段反馈"};
+function change(){
+ const s=$("set").value;
+ $("method").innerHTML=Object.keys(methods).filter(k=>data[s].summary[k]).map(k=>'<option value="'+k+'">'+methods[k]+'</option>').join("");
+ $("method").value=s==="internal"?"scale":s==="next"?"feedback18":s==="later"?"guarded":"power";render();
+}
+function render(){
+ const s=$("set").value,m=$("method").value,{summary,bins,records}=data[s],a=summary.raw,b=summary[m];
+ $("note").textContent=s==="internal"?"同一人的全部记录一起留出，校准器用其他人的标注拟合。此库已用于方法开发。":m.startsWith("local")?"每折用另外 70 条记录的标注拟合，评价该折 14 条记录。需要目标库标注。":m.startsWith("feedback")?"模拟已知第一块入选片段的错误数，对第二块做比例调整。第二块标注只用于评分。":"使用欧洲 ST-T 库拟合的参数，不使用长程房颤库标注进行拟合。";
+ if(s==="first")$("note").textContent="原口径包含缺少参考心搏的区间，其中 61,110 次匹配差异落在后来排除的片段中。请同时查看审计后结果。"+$("note").textContent;
+ if(s==="audit")$("note").textContent="事后排除开头和长间隙重叠的片段，保留 12,572 段。选段名额不补位，记录的可评价时长不同。"+(m.startsWith("local")||m==="smooth"?"本库拟合只用其他五折的标注。":"固定映射只用 EDB 拟合。");
+ if(s==="later")$("note").textContent="同一批记录的后续时段检验。"+(m==="guarded"?"小于 1 次时向下校准，达到 1 次时保留原始预测。":"固定幂函数对整个分数范围进行校准。");
+ $("stats").innerHTML=[["全体预测总数",fmt(a.total,1)+" → "+fmt(b.total,1),"参考 "+a.actual+" 次"],["每条总数平均绝对误差",fmt(a.mae)+" → "+fmt(b.mae),"单位为次"],["每段平均泊松偏差",fmt(a.deviance,4)+" → "+fmt(b.deviance,4),"越小越好"],["复核覆盖率保持不变",fmt(a.covered/a.actual*100)+"%","覆盖 "+a.covered+" 次错误"]].map(v=>"<section>"+v[0]+"<strong>"+v[1]+"</strong><small>"+v[2]+"</small></section>").join("");
+ const ranges=["[0, 0.01)","[0.01, 0.05)","[0.05, 0.2)","[0.2, 1)","[1, 5)","≥ 5"];
+ $("bands").innerHTML=bins.filter(r=>r.method===m).map(r=>{
+  const v=[bins.find(t=>t.method==="raw"&&t.band===r.band).predicted,r.predicted,r.actual].map(Number);
+  return "<tr><td>"+ranges[r.band]+"</td><td>"+r.n+"</td>"+v.map(n=>"<td>"+fmt(n,5)+"</td>").join("")+"<td>"+v.map(n=>'<i style="width:'+100*n/Math.max(...v)+'%"></i>').join("")+"</td></tr>";
+ }).join("");
+ $("gain").textContent="偏差下降 "+b.wins+" 条，上升 "+b.losses+" 条。"+(b.ci?"按记录配对重抽样，平均下降量的 95% 区间为 ["+b.ci.map(n=>fmt(n,5)).join(", ")+"]。":"");
+ $("rows").innerHTML=records.filter(r=>r.method===m).sort((x,y)=>(x.gain-y.gain)*($("order").value==="asc"?1:-1)).map(r=>{
+  const t=records.find(a=>a.record===r.record&&a.method==="raw");
+  return "<tr><td>"+r.record+"</td><td>"+fmt(t.predicted)+"</td><td>"+fmt(r.predicted)+"</td><td>"+r.actual+"</td><td>"+fmt(t.deviance,5)+"</td><td>"+fmt(r.deviance,5)+'</td><td><em class="'+(r.gain<0?'down':'')+'">'+fmt(r.gain,5)+"</em></td></tr>";
+ }).join("");$("list").scrollTop=0;
+}
+$("set").onchange=change;$("method").onchange=$("order").onchange=render;change();
+</script></html>

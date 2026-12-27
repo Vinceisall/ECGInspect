@@ -84,3 +84,6 @@ dialog::backdrop{background:#102e3b70}
 .scheduled small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:950px){.planner-grid{grid-template-columns:1fr}.scheduled div{max-width:45%}}
 @media(max-width:650px){#policies{grid-template-columns:1fr;gap:6px}#policies button{flex-direction:row;flex-wrap:wrap;gap:8px}#candidates label{gap:6px}}
+#countPanel{border:1px solid #c6dedc;background:#f4faf9;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+#countPanel summary{cursor:pointer;color:#14675f;font-weight:600}
+#countPanel .between{margin-top:8px;flex-wrap:wrap}

@@ -125,8 +125,14 @@ async function attachWave(data,method){
   if(method!=="cnn"||data.segments[0]?.bins)return;
   const result=await request("/api/records/"+data.id+"/wave-scores");
   if(result.model!=="wave-v1"||result.bins.length!==data.windows)throw Error("卷积预测长度不符");
+  data.calibration=result.calibration;
+  // Frozen low-count exponent from calibration/later/lock.json.
+  const exponent=1.2756513829975191;
+  data.guardedTotal=0;
   data.segments.forEach((s,i)=>{
     s.bins=result.bins[i];s.cnn=sumRates(s.bins[0])+sumRates(s.bins[1]);
+    s.guarded=s.cnn<1?s.cnn**exponent:s.cnn;
+    data.guardedTotal+=s.guarded;
     s.seconds=s.bins[0].map((v,k)=>v+s.bins[1][k]);
     s.peak=s.seconds.indexOf(Math.max(...s.seconds));
   });
@@ -228,6 +234,18 @@ function renderSignal(s){
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+s.peak)+" – "+clock(index*10+s.peak+1);
     $("headCounts").textContent="本段预测　漏检 "+sumRates(s.bins[0]).toFixed(2)+"　误检 "+sumRates(s.bins[1]).toFixed(2);
+    const c=record.calibration;
+    $("countPanel").hidden=!c;
+    if(c){
+      const pair=(x,y)=>x.toFixed(2)+" → "+y.toFixed(2)+" 次";
+      const updateCounts=()=>{
+        const guard=$("calKind").value!=="power";
+        $("countWindow").textContent="本段原始 → 校准　"+pair(s.cnn,guard?s.guarded:c.windows[index]);
+        $("countTotal").textContent="全记录　"+pair(c.raw,guard?record.guardedTotal:c.estimate);
+      };
+      $("calKind").onchange=updateCounts;
+      updateCounts();
+    }
     $("secondBins").replaceChildren();
     s.seconds.forEach((v,i)=>{
       const bin=text("span",i+" s");

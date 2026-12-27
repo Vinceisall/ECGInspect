@@ -38,7 +38,7 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
-      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",
+      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",calibration:{raw:9,estimate:6,windows:[3,1,2]},
         bins:[3,1,2].map(n=>[Array.from({length:10},(_,i)=>i===4?n:0),Array(10).fill(.1)])});
       if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
       if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
@@ -108,6 +108,10 @@ test("CNN highlights the peak second and reuses cached predictions",async()=>{
   ui.sort.value="cnn";ui.budget.value="10%";ui.sort.onchange();await flush();
   assert.equal(ui.localMap.hidden,false);
   assert.equal(ui.secondBins.children.length,10);
+  assert.match(ui.countWindow.textContent,/4.00 → 4.00/);
+  ui.calKind.value="power";ui.calKind.onchange();
+  assert.match(ui.countWindow.textContent,/4.00 → 3.00/);
+  assert.match(ui.countTotal.textContent,/9.00 → 6.00/);
   assert.match(ui.peakSecond.textContent,/00:04.*00:05/);
   assert.equal(ui.score.textContent,"4.000");
   assert.deepEqual([...read("order")],[0,2,1]);

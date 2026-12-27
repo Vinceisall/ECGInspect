@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><div class="width nav">
-<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.7</small></div>
+<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.8</small></div>
 <nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a><a id="adaptiveReplay" href="/adaptive" target="_blank" rel="noopener">反馈调度回放 ↗</a></nav>
 <span class="local">●　仅本机运行</span></div></header>
 <main class="width">
@@ -82,6 +82,12 @@
 <div id="localMap" hidden>
 <div id="secondBins" aria-label="逐秒预测计数分布"></div>
 <div class="between"><b id="peakSecond"></b><span id="headCounts"></span></div>
+<details id="countPanel">
+<summary>计数校准对照 · 欧洲 ST-T 数据库</summary>
+<label>研究映射 <select id="calKind"><option value="guarded">保守校准 · 保留高分</option><option value="power">全局幂校准</option></select></label>
+<div class="between"><b id="countWindow"></b><span id="countTotal"></span></div>
+<p class="hint">保守校准只调整低于 1 次的片段。全局幂校准调整全部片段。结果可能跨库失准，仅供研究，分项、排序与逐秒提示均保留原值。</p>
+</details>
 <p class="hint">浅色区域为本段预测计数最高的一秒。分数基于原始自动标记，不能作为诊断依据。</p>
 </div>
 <div class="between"><small id="position">横轴每大格 1 秒，纵轴每大格 0.5 mV</small><small id="beats"></small></div>

@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-27T08:40:02+00:00",
+  "files": {
+    "all-bins.csv": "3040698caf8906bdd4c7ec483bccbb8b664493a803d4292fa2df15b630aada81",
+    "all-records.csv": "22ac8bc4a943261629ef0ee329a51aeadb15b8eb3d194545fab641cf778d37b5",
+    "lock.json": "2509fd1bff32dc994e162b19d09163a9b89336e07b9a2c06d6b606f240f06a9e",
+    "results.json": "a9eb3ac280fed919a503b5023d0757cf9c23739a427ffb1dc28f66b5ac9def44",
+    "supported-bins.csv": "3040698caf8906bdd4c7ec483bccbb8b664493a803d4292fa2df15b630aada81",
+    "supported-records.csv": "22ac8bc4a943261629ef0ee329a51aeadb15b8eb3d194545fab641cf778d37b5"
+  }
+}

@@ -101,6 +101,10 @@ class Api(unittest.IsolatedAsyncioTestCase):
         root=f"/api/records/{rid}"
         before=(await self.client.get(root+"/wave-scores")).json()
         values=np.asarray(before["bins"])
+        c=before["calibration"]
+        self.assertAlmostEqual(c["raw"],float(values.sum()))
+        self.assertAlmostEqual(c["estimate"],sum(c["windows"]))
+        self.assertEqual(len(c["windows"]),6)
         self.assertEqual(values.shape,(6,2,10))
         self.assertTrue(np.all(np.isfinite(values)&(values>=0)))
         answer=await self.client.put(root+"/windows/0",json={"revision":0,"beats":[300],"done":True})
