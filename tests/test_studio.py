@@ -101,6 +101,9 @@ class Api(unittest.IsolatedAsyncioTestCase):
         root=f"/api/records/{rid}"
         before=(await self.client.get(root+"/wave-scores")).json()
         values=np.asarray(before["bins"])
+        adaptation=before["transfer"]
+        self.assertTrue(adaptation["fallback"])
+        self.assertAlmostEqual(adaptation["total"],sum(adaptation["windows"]))
         c=before["calibration"]
         self.assertAlmostEqual(c["raw"],float(values.sum()))
         self.assertAlmostEqual(c["estimate"],sum(c["windows"]))

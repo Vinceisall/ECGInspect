@@ -1,6 +1,12 @@
 # ECGInspect · 心电信号智能复核系统
 
-**本地工作台 v0.8 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+**本地工作台 v0.9 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+
+## 跨数据库自适应复核
+
+在单条复核中选择“跨库自适应 · 心搏模板”。系统只利用当前记录的心搏形态、典型间隔与检测器分歧调整排序，可对照原始卷积模型查看本段排名与队列换入数。运行 `python transfer_demo.py` 后双击 ECGInspect-Transfer.html 查看两个外部库的汇总和单条记录影响。演示页只需 Python 标准库生成。
+
+长程 ST 库每半小时复核 18 段，自适应排序覆盖 973 次错误，保守对照覆盖 953 次，但平均计数偏差上升。MIT-BIH 长程库七条记录的补充复核中，平均偏差下降 11.83%，覆盖数只多 1 次。两项指标不能互相替代，系统保留原默认策略。[实验设计、数据来源与复算](transfer/README.md) · [逐条结果](transfer/records.csv) · [第二库结果](transfer/replication/summary.json)
 
 ## 预测的错误次数可靠吗
 
@@ -87,7 +93,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe build.py
 ```
 
-默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
+默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
 
 ## 工程结构
 

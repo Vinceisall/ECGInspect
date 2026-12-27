@@ -121,16 +121,24 @@ function plan(data,m,b){
   return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]];
 }
 const sumRates=arr=>arr.reduce((a,b)=>a+b,0);
+const waveMode=m=>m==="cnn"||m==="transfer";
 async function attachWave(data,method){
-  if(method!=="cnn"||data.segments[0]?.bins)return;
+  if(!waveMode(method))return;
+  if(data.segments[0]?.bins){
+    if(method==="transfer"&&!data.transfer)throw Error("请重启 v0.9 工作台并刷新页面");
+    return;
+  }
   const result=await request("/api/records/"+data.id+"/wave-scores");
   if(result.model!=="wave-v1"||result.bins.length!==data.windows)throw Error("卷积预测长度不符");
+  if(method==="transfer"&&!result.transfer)throw Error("请重启 v0.9 工作台并刷新页面");
+  data.transfer=result.transfer;
   data.calibration=result.calibration;
   // Frozen low-count exponent from calibration/later/lock.json.
   const exponent=1.2756513829975191;
   data.guardedTotal=0;
   data.segments.forEach((s,i)=>{
     s.bins=result.bins[i];s.cnn=sumRates(s.bins[0])+sumRates(s.bins[1]);
+    s.transfer=result.transfer?.windows[i];
     s.guarded=s.cnn<1?s.cnn**exponent:s.cnn;
     data.guardedTotal+=s.guarded;
     s.seconds=s.bins[0].map((v,k)=>v+s.bins[1][k]);
@@ -198,13 +206,13 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=queue.length;$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",transfer:"自适应分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
-  if(sort==="score"||sort==="cnn"||ratioMode(sort)){
-    const baseline=new Set(byMethod(record,"ratio").slice(0,queue.length));
+  if(sort==="score"||waveMode(sort)||ratioMode(sort)){
+    const baseline=new Set(byMethod(record,sort==="transfer"?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
-    $("queueComparison").textContent=sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+    $("queueComparison").textContent=sort==="transfer"?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
       (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
   }
   $("queue").replaceChildren();
@@ -212,7 +220,7 @@ function renderSingleQueue(){
     const b=btn("",()=>navigate(i)), v=value(record.segments[i],sort);
     b.className="entry";b.toggleAttribute("aria-current",i===index);
     b.append(text("b",clock(i*10)),text("em",(added.has(i)?"换入 ":"")+(state(i)?.done?"已确认":state(i)?"草稿":"")),
-      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":(sort==="score"||sort==="cnn")?v.toFixed(3):sort==="time"?i+1:v));
+      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":(sort==="score"||waveMode(sort))?v.toFixed(3):sort==="time"?i+1:v));
     $("queue").append(b);
   });
   scrollToCurrent();
@@ -228,15 +236,25 @@ function renderSignal(s){
   $("rank").textContent=(task?"本记录内排名 ":"第 ")+(order.indexOf(index)+1)+" / "+record.windows+" 位　·　"+(queue.includes(index)?"队列内":"队列外");
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
-  const cnn=!task&&sort==="cnn",key=cnn?"cnn":"score";
-  $("modelLabel").textContent=cnn?"卷积预测总数":"融合模型分数";
+  const cnn=!task&&waveMode(sort),key=cnn?sort:"score";
+  $("modelLabel").textContent=cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+s.peak)+" – "+clock(index*10+s.peak+1);
     $("headCounts").textContent="本段预测　漏检 "+sumRates(s.bins[0]).toFixed(2)+"　误检 "+sumRates(s.bins[1]).toFixed(2);
     const c=record.calibration;
-    $("countPanel").hidden=!c;
-    if(c){
+    const active=sort==="transfer";
+    $("transferPanel").hidden=!active;
+    if(active){
+      const t=record.transfer;
+      $("transferDelta").textContent="本段　"+s.cnn.toFixed(3)+" → "+s.transfer.toFixed(3)+" 次";
+      $("transferRank").textContent="排名　"+(byMethod(record,"cnn").indexOf(index)+1)+" → "+(order.indexOf(index)+1);
+      $("transferContext").textContent=(t.fallback?"模板证据不足，退回保守校准":
+        "一致标记 "+t.anchors+" 个 · 典型 RR "+t.rr_ms+" ms · 模板一致性 "+t.consistency.toFixed(2))+
+        " · 全记录 "+c.raw.toFixed(1)+" → "+t.total.toFixed(1)+" 次";
+    }
+    $("countPanel").hidden=!c||active;
+    if(c&&!active){
       const pair=(x,y)=>x.toFixed(2)+" → "+y.toFixed(2)+" 次";
       const updateCounts=()=>{
         const guard=$("calKind").value!=="power";
@@ -336,7 +354,7 @@ function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1;
   canvas.width=w*ratio;canvas.height=h*ratio;
   const c=canvas.getContext("2d");c.scale(ratio,ratio);
-  if(!task&&sort==="cnn"){
+  if(!task&&waveMode(sort)){
     c.fillStyle="#fff0d4";c.fillRect(record.segments[index].peak*w/10,29,w/10,h-50);
   }
   const low=Math.min(...signal),high=Math.max(...signal),mid=(low+high)/2,span=Math.max(1.5,high-low+.25);

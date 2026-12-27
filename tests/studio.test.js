@@ -38,7 +38,7 @@ async function app(search=""){
         summary:Object.fromEntries(["fixed","bounded","free"].map(k=>[k,{score:2,unassigned:0}]))});
       if(url==="/api/import")return result({id:1,reused:true});
       if(url==="/api/records/1")return result(data);
-      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",calibration:{raw:9,estimate:6,windows:[3,1,2]},
+      if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",transfer:{windows:[3,2,1],total:6,anchors:28,rr_ms:750,consistency:.9},calibration:{raw:9,estimate:6,windows:[3,1,2]},
         bins:[3,1,2].map(n=>[Array.from({length:10},(_,i)=>i===4?n:0),Array(10).fill(.1)])});
       if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
       if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
@@ -118,6 +118,11 @@ test("CNN highlights the peak second and reuses cached predictions",async()=>{
   ui.sort.value="score";ui.sort.onchange();await flush();
   assert.equal(ui.localMap.hidden,true);
   ui.sort.value="cnn";ui.sort.onchange();await flush();
+  ui.sort.value="transfer";ui.sort.onchange();await flush();
+  assert.equal(ui.transferPanel.hidden,false);
+  assert.equal(ui.countPanel.hidden,true);
+  assert.match(ui.transferDelta.textContent,/4.000 → 3.000/);
+  assert.match(ui.transferContext.textContent,/一致标记 28/);
   assert.equal(calls.filter(r=>r.url.endsWith("/wave-scores")).length,1);
 });
 test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{

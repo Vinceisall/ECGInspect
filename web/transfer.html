@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 跨库自适应实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#142f40;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header{background:#123449;color:white;font-weight:bold;padding:15px 6%}main{max-width:1120px;padding:20px;margin:auto}h1{font-size:28px;letter-spacing:1px}h2{font-size:18px;margin:4px 0 10px}p{margin:6px 0;color:#455f71}nav,.cards{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
+section,article{padding:18px;background:#fff;border:1px solid #dce5e7;border-radius:12px;margin-bottom:12px}
+article{flex:1;min-width:210px;margin:0}strong{display:block;font-size:22px}small{color:#4d6170}
+select,button{font:inherit;border-radius:6px;padding:6px 9px;background:#fff;border:1px solid #bcd1d6;cursor:pointer;color:inherit}label{display:grid;gap:5px}
+#grid{max-height:385px;overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #e2eaea;padding:7px 10px}th{position:sticky;top:0;background:#edf4f4}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:bold}
+.good{color:#007965}.bad{color:#b64321}#flag{padding:14px 18px;border-left:4px solid #148576;background:#e1f3ef}#bars{display:flex;gap:3px;height:35px;margin:12px 0;overflow:hidden}#bars i{flex:1;border-radius:2px}#legend{font-size:14px}
+</style>
+<header>ECGInspect　/　跨数据库复核实验　 ·　v0.9</header>
+<main><h1>换了数据库，优先复核的片段还选得准吗？</h1>
+<p>每半小时从 180 个片段中选 18 个。自适应模型根据当前记录的一致心搏、形态和节律调整片段分数。预测完成后才用参考标记评分。</p>
+<nav><label>外部数据库<select id="dataset"><option value="st">长程 ST · 86 条</option><option value="long">MIT-BIH 长程 · 7 条</option></select></label>
+<label>对照方法<select id="ref"><option value="guarded">重拟合保守校准</option><option value="raw">原始卷积</option><option value="fixed">仅用局部特征</option></select></label>
+<label>检查单条记录对汇总的影响<select id="exclude"></select></label>
+</nav><p id="flag"></p>
+<div class="cards" id="stats"></div>
+<section><h2>哪些记录获得了额外复核机会？</h2><div id="bars" aria-label="按记录显示覆盖数变化"></div>
+<div id="legend"></div><p>每格代表一条原始记录，悬停查看编号和覆盖数变化。剔除记录只改变页面汇总，不会重新拟合模型。</p></section>
+<section><h2>逐条核对</h2>
+<select id="order"><option value="gain">覆盖增量最大</option><option value="loss">偏差恶化最大</option><option value="better">偏差改善最大</option><option value="miss">覆盖损失最大</option></select>
+<p>表中箭头从对照指向自适应模型，泊松偏差越小越好。换入数始终相对于原始卷积。</p>
+<div id="grid"><table><thead><tr><th>记录</th><th>参考计数</th><th>覆盖次数</th><th>覆盖增量</th><th>预测总数</th><th>段均泊松偏差</th><th>换入段数</th></tr></thead><tbody id="body"></tbody></table></div></section>
+<small>原始数据来自 PhysioNet。页面只使用汇总表。长程 ST 主评测按 80 名受试者分组，第二库按七条原始记录分组。剔除单条记录是探索性分析。覆盖机会不等同于真实纠错次数。</small></main>
+<script>
+const data=/*DATA*/null,$=id=>document.getElementById(id);
+const fmt=(a,n=0)=>Number(a).toFixed(n),pair=(a,b,n=0)=>fmt(a,n)+" → "+fmt(b,n);
+function reset(){
+ const ids=Object.keys(data[$("dataset").value]);
+ $("exclude").innerHTML='<option value="">全部保留</option>'+ids.map(i=>'<option value="'+i+'">剔除 '+i+'</option>').join("");
+ $("exclude").value="";render();
+}
+function render(){
+ const st=$("dataset").value==="st",chosen=$("ref").value;
+ const rows=Object.entries(data[st?"st":"long"]).filter(([i])=>i!==$("exclude").value).map(([id,obj])=>{
+   const a=obj[chosen],b=obj.adaptive;
+   return {id,a,b,gain:b.covered-a.covered,loss:(b.loss_sum-a.loss_sum)/b.valid};
+ });
+ const sum=(side,key)=>rows.reduce((v,r)=>v+r[side][key],0);
+ const n=sum("a","valid"),y=sum("a","actual"),ha=sum("a","covered"),hb=sum("b","covered");
+ const da=sum("a","loss_sum")/n,db=sum("b","loss_sum")/n;
+ $("flag").textContent=(st?"每条取第 60 至 90 分钟。":"每条取第 1 至 7 小时，按原始记录合并 12 个时段。")+"当前保留 "+rows.length+" 条，"+n+" 个可评价片段，共 "+y+" 次匹配差异。";
+ $("stats").innerHTML=[["覆盖次数",pair(ha,hb),"同等复核预算"],["覆盖率",pair(100*ha/y,100*hb/y,2)+"%","越高越好"],["段均泊松偏差",pair(da,db,5),"越低越好"],["预测总量",pair(sum("a","total"),sum("b","total"),1),"参考计数 "+y]].map(r=>"<article>"+r[0]+"<strong>"+r[1]+"</strong><small>"+r[2]+"</small></article>").join("");
+ const win=rows.filter(r=>r.gain>0).length,lose=rows.filter(r=>r.gain<0).length;
+ $("bars").innerHTML=rows.map(r=>'<i title="'+r.id+'　覆盖增量 '+r.gain+'" style="background:'+(r.gain>0?'#108574':r.gain<0?'#cf6539':'#d2dddf')+'"></i>').join("");
+ $("legend").textContent="绿色增加 "+win+" 条　灰色不变 "+(rows.length-win-lose)+" 条　橙色减少 "+lose+" 条";
+ const field=$("order").value;
+ rows.sort((a,b)=>({gain:b.gain-a.gain,miss:a.gain-b.gain,loss:b.loss-a.loss,better:a.loss-b.loss})[field]);
+ $("body").innerHTML=rows.map(({id,a,b,gain,loss})=>"<tr><td>"+id+"</td><td>"+b.actual+"</td><td>"+pair(a.covered,b.covered)+"</td><td class='"+(gain>0?"good":gain<0?"bad":"")+"'>"+gain+"</td><td>"+pair(a.total,b.total,1)+"</td><td class='"+(loss<=0?"good":"bad")+"'>"+pair(a.loss_sum/a.valid,b.loss_sum/b.valid,5)+"</td><td>"+b.swapped+"</td></tr>").join("");
+ $("grid").scrollTop=0;
+}
+$("dataset").onchange=reset;$("ref").onchange=$("exclude").onchange=$("order").onchange=render;reset();
+</script></html>

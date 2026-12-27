@@ -9,7 +9,9 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from adaptive_demo import render as adaptive_page
-from wave_infer import explain
+from wave_infer import symmetric
+from wave_features import encode
+from transfer_model import adapt
 from count_calibration import preview as calibration_preview
 import numpy as np
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
@@ -18,7 +20,7 @@ from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -183,8 +185,13 @@ def make_app(filename=None, port=PORT):
     def wave_scores(rid:RecordId):
         with guard:
             rows, raw = store.signal_input(rid)
-            bins = explain(rows,np.frombuffer(raw,dtype="<f4"))
-            return {"model":"wave-v1", "bins":bins, "calibration":calibration_preview(bins)}
+            peaks = [np.array([p for row in rows for p in row[key]], dtype=int)
+                     for key in ("primary","secondary")]
+            channels = encode(np.frombuffer(raw,dtype="<f4"), *peaks, len(rows))
+            bins = symmetric(channels)
+            adjusted, info = adapt(channels, bins.sum((1,2)).astype(float))
+            return {"model":"wave-v1", "bins":bins.tolist(), "calibration":calibration_preview(bins),
+                    "transfer":dict(info, windows=adjusted.tolist(), total=float(adjusted.sum()))}
 
     @api.put("/api/records/{rid}/windows/{index}")
     def save(rid:RecordId,index:Index,edit:Edit):
@@ -219,8 +226,8 @@ def start(open_browser=False,port=PORT):
         except (OSError, ValueError):
             health = None
         if isinstance(health, dict) and health.get("service") == "ECGInspect":
-            if port == PORT and health.get("version", VERSION) != VERSION:
-                return start(True, PORT+1)
+            if health.get("version",VERSION) != VERSION and port < PORT+10:
+                return start(True, port+1)
             webbrowser.open(url)
             return
     server = uvicorn.Server(uvicorn.Config(make_app(port=port),host="127.0.0.1",port=port,access_log=False))
