@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECGInspect · 输入偏移与共同漏报</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#193b50;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{margin:auto;width:min(94%,1080px)}header{background:#102e41;padding:25px 0;color:#fff}header p{color:#d2e6ef;margin-bottom:0}
+section{margin:17px 0;border-radius:12px;padding:clamp(14px,3vw,26px);background:white;border:1px solid #d5e0e6}
+h1,h2,h3,p{margin:5px 0 11px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:21px}h3{font-size:17px}p,footer{color:#476272}small{color:#7ee1cd;letter-spacing:1.6px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+select{font:inherit;background:#fff;padding:5px 8px;border:1px solid #abbec9;border-radius:6px;color:#183748}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:7px 10px;text-align:right;border-bottom:1px solid #e1eaef}td:first-child,th:first-child{text-align:left}th{background:#eff5f8;font-weight:500}tr.focus{color:#00695a;font-weight:bold}
+.callout{background:#e8f6f3;border-left:4px solid #16836d;color:#15544b;padding:12px 15px;margin:12px 0}
+#heat{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:12px}
+#heat button{color:#526f83;background:#edf3f6;cursor:pointer;border:none;min-height:26px;padding:0;border-radius:3px;font:13px system-ui}
+#heat .hit{background:#077769;color:white}#heat .miss{background:#ffdfb8;color:#843c13}#heat .false{background:#c9d9f7;color:#284e83}
+#heat button:focus-visible,#heat button:hover{outline:2px solid #132f45}
+#where{margin-top:7px;min-height:30px}
+#heatTitle{margin-top:18px}#trace svg{display:block;width:100%;background:#fbfdff;margin-top:6px}#trace{margin-block:10px}
+.stat{display:inline-block;padding:3px 7px;border-radius:4px;margin:3px 5px 3px 0}
+footer{padding:5px 0 36px}summary{cursor:pointer;color:#066654}
+@media(max-width:700px){#heat{grid-template-columns:repeat(15,1fr)}td,th{padding:6px}#heat button{min-height:23px}}
+</style>
+<header><div class="wrap"><small>ECGInspect　/　09　分布外检测与模型核查</small>
+<h1>信号变了，五个网络会一起出错吗？</h1>
+<p>分别检验能否找出人为加入的干扰，以及能否在真实记录中找出五网共同漏报的检测错误。</p></div></header>
+<main>
+<section>
+<h2>01　局部干扰能被定位吗？</h2>
+<p>后续实验 · 80 人各 180 个十秒片段，随机选 30 段叠加噪声，每类 10 段。AUROC 比较同一记录中每类加噪段与未注入的 150 段，再对人取平均。0.5 表示接近随机排序。</p>
+<div class="scroll"><table><thead><tr><th>核查依据</th><th>基线漂移</th><th>肌电干扰</th><th>电极运动</th><th>前 30 段命中</th></tr></thead><tbody id="shifts"></tbody></table></div>
+<div class="row" id="heatTitle"><h3>逐段回放</h3>
+<label>记录 <select id="person"></select></label><label>排序 <select id="rule"><option value="spectral">局部频谱偏移</option><option value="distance">隐藏层距离</option><option value="deep">网络分歧</option><option value="rough">波形粗糙度</option></select></label>
+<label>名额 <select id="size"><option>18</option><option selected>30</option><option>54</option></select></label></div>
+<div id="heat"></div><div id="where" aria-live="polite"></div><div id="balance"></div>
+<p>每格十秒，从左到右排列。点击格子查看加噪类型和模型排名。改变名额只影响本条记录的回放。</p>
+</section>
+<section>
+<div class="row"><h2>02　五网共同漏报排查</h2><label>第一轮 <select id="db"><option value="st">长程 ST · 80 人</option><option value="long">MIT-BIH 长程 · 6 条</option></select></label></div>
+<p>五个校正预测都小于 0.5 次时，四舍五入后都报零。若参考对照发现至少一次心搏检测错误，称该段发生共同漏报。所有方法在相同低分候选中选段。</p>
+<div class="row"><label>每半小时名额 <select id="budget"><option>9</option><option selected>18</option><option>36</option><option>54</option></select></label>
+<label>排除参考间隙超过 <select id="gap"><option value="3">3 秒</option><option value="5" selected>5 秒 · 主分析</option><option value="10">10 秒</option></select></label></div>
+<p id="scope"></p><div class="scroll"><table><thead><tr><th>排序依据</th><th>命中段数</th><th>检出率</th><th>每百名额命中</th><th>含多次错误的命中段</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<div class="callout" id="finding"></div><p id="cost"></p>
+<details><summary>如果把复核队列的 4 个名额留给低分片段呢？</summary><p id="queue"></p></details>
+</section>
+<section>
+<h2>03　学习历史漏报后，距离是否仍有帮助？</h2>
+<p>使用另外四个来源库的 111 条记录拟合排查模型，在长程 ST 第 300–330 分钟重新评价。固定每块最多检查 18 段，仅保留五网一致低分候选。这里使用自然记录，不加入模拟噪声。</p>
+<div class="scroll"><table><thead><tr><th>核查依据</th><th>命中 / 共同漏报段</th><th>检出率</th><th>每百名额命中</th></tr></thead><tbody id="models"></tbody></table></div>
+<p id="ablation" class="callout"></p>
+</section>
+<section>
+<div class="row"><h2>04　整条加噪和局部加噪有何不同？</h2><label>干扰 <select id="noise"><option value="em">电极运动</option><option value="ma">肌电干扰</option><option value="bw">基线漂移</option></select></label></div>
+<p>第一轮压力测试 · 20 条 MIT-BIH 记录分别在完整半小时内加入同类噪声，比较原始段和加噪段。此处比较对象、噪声通道和数据集均不同于第 01 节。各版本重新运行两套心搏检测算法。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>平均 AUROC</th><th>原始超线率</th><th>加噪超线率</th><th>同位置分数上升¹</th></tr></thead><tbody id="stress"></tbody></table></div>
+<p>¹ 同分计一半。提示线来自内部验证第 95 百分位，网络分歧未设提示线。</p>
+<div id="illustration" hidden><div class="row"><h3>同一时刻的波形</h3><select id="outcome" aria-label="按距离选段是否命中"><option value="caught">进入前 18</option><option value="missed">未进入前 18</option></select></div>
+<div id="trace"></div><p id="story"></p>
+<p>展示事后选出的首个符合条件的公开样例，原段配对无误，加噪后出现共同漏报。横轴 10 秒，竖线间隔 1 秒，圆点为 XQRS 标记。两图采用相同纵向刻度。</p></div>
+</section>
+<footer>ECGInspect v0.12　·　波形与噪声来自 PhysioNet 的 MIT-BIH 心律失常库与噪声压力测试库。叠加实验采用名义 6 dB。偏离训练分布不等于临床异常，结果不用于诊疗。</footer>
+</main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const pct=x=>x==null?"—":(x*100).toFixed(2)+"%";
+const f=x=>x==null?"—":x.toFixed(3);
+const pp=x=>x==null?"—":(x*100).toFixed(2);
+const row=(values,em=false)=>'<tr class="'+(em?"focus":"")+'">'+values.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const labels={spectral:"局部频谱偏移",distance:"五网隐藏层距离",first:"单网隐藏层距离",diagonal:"对角距离",center:"校正计数均值",deep:"网络分歧",rough:"波形粗糙度",guard:"完整排查模型",reduced:"去掉两种距离"};
+const shifts=["无额外注入","基线漂移","肌电干扰","电极运动"];
+const clock=i=>[Math.floor(i/6),i*10%60].map(v=>String(v).padStart(2,"0")).join(":");
+const follow=data.follow;
+$("shifts").innerHTML=Object.entries(follow.shift).map(([m,v])=>row([labels[m],f(v.bw),f(v.ma),f(v.em),v.hits+" / 2400"],m==="spectral")).join("");
+$("models").innerHTML=Object.entries(follow.methods).map(([m,v])=>row([labels[m],v.hit+" / "+follow.events,pct(v.recall),pp(v.hit/follow.slots)],m==="guard")).join("");
+$("ablation").textContent="共投入 "+follow.slots+" 个核查名额。加入两种距离后，检出率相对去掉距离的版本变化 "+pp(follow.vs_reduced.delta)+" 个百分点，按人配对 95% 区间 ["+follow.vs_reduced.ci.map(pp).join(", ")+"]。该时段的漏报只分布在 "+follow.vs_reduced.event_groups+" 人。";
+const ids=Object.keys(data.locations);
+$("person").innerHTML=ids.map(id=>"<option>"+id+"</option>").join("");$("person").value=ids[0];
+function heat(){
+ const record=data.locations[$("person").value],ranks=record[$("rule").value],k=Number($("size").value);
+ const blocks=[...record.mask].map((v,i)=>{
+   const rank=ranks.indexOf(i)+1,mark=+v!==0,cls=mark?(rank<=k?"hit":"miss"):(rank<=k?"false":"");
+   const msg=clock(i)+" – "+clock(i+1)+"　"+shifts[+v]+"　排名 "+rank+" / 180　"+(rank<=k?"已选":"未选");
+   return {msg,cls,code:'<button type="button" class="'+cls+'" data-index="'+i+'" title="'+msg+'" aria-label="'+msg+'">'+({hit:"✓",miss:"×",false:"+"}[cls]||"·")+"</button>"};
+ });
+ $("heat").innerHTML=blocks.map(b=>b.code).join("");
+ const n=blocks.filter(b=>b.cls==="hit").length;
+ $("balance").innerHTML='<span class="stat" style="background:#077769;color:white">命中 '+n+'</span><span class="stat" style="background:#ffdfb8">漏掉 '+(30-n)+'</span><span class="stat" style="background:#c9d9f7">选中未注入 '+(k-n)+'</span> 共 180 段';
+ $("where").textContent=blocks[ranks[0]].msg;
+ $("heat").onclick=e=>{const b=blocks[e.target.dataset.index];if(b)$("where").textContent=b.msg};
+}
+function main(){
+ const r=data.summary[$("db").value][$("gap").value][$("budget").value];
+ $("scope").textContent=r.blocks+" 块 · 有效低分候选 "+r.eligible+" 段 · 共同漏报 "+r.events+" 段 · 实际名额 "+r.slots;
+ $("ranking").innerHTML=Object.entries(r.methods).map(([k,v])=>row([labels[k],v.hit,pct(v.recall),pp(v.precision),v.severe],k==="distance")).join("");
+ const a=r.vs_deep;
+ $("finding").textContent="隐藏层距离相对网络分歧的检出率差为 "+pp(a.delta)+" 个百分点，分组重抽样 95% 区间 ["+a.ci.map(pp).join(", ")+"]。有共同漏报的组数为 "+a.event_groups+" / "+a.groups+"。";
+ $("cost").textContent="固定提示线与名额排序独立。全部低分候选中超过距离提示线的有 "+r.alerts+" 段，命中 "+r.flagged+" 段。随机用相同名额预计命中 "+r.random.toFixed(2)+" 段。";
+ $("queue").textContent="固定每块 18 段，全部按五网原始计数排序覆盖 "+r.queues.base.errors+" 次检测错误。保留前 14 个名额，另 4 个由低分候选按隐藏层距离选取，覆盖 "+r.queues.distance.errors+" 次，改按网络分歧则覆盖 "+r.queues.deep.errors+" 次。";
+}
+function trace(){
+ const pair=data.examples?.cases[$("noise").value]?.[$("outcome").value];
+ $("trace").innerHTML="";
+ if(!pair){$("story").textContent="本类没有符合条件的波形案例。";return}
+ const both=[...pair.before.values,...pair.after.values],mid=(Math.max(...both)+Math.min(...both))/2,scale=96/Math.max(.001,Math.max(...both)-Math.min(...both));
+ function graph(r,label){
+  const pt=i=>[i*960/3600,56-(r.values[i]-mid)*scale].map(t=>t.toFixed(2)).join(",");
+  const lines=Array.from({length:11},(_,i)=>'<path d="M'+i*96+' 0v112" stroke="#cfdee7"/>').join("");
+  const dots=r.peaks.map(i=>'<circle transform="translate('+pt(i)+')" r="3" fill="#d35318"/>').join("");
+  return '<b>'+label+' · 参考对照 '+r.observed+' 次 · 最高校正预测 '+f(r.max_score)+' 次 · 距离 '+f(r.distance)+'</b><svg viewBox="0 0 960 112" role="img" aria-label="'+label+'十秒心电">'+lines+'<polyline points="'+r.values.map((_,i)=>pt(i)).join(" ")+'" fill="none" stroke="#125979" stroke-width="1.25"/>'+dots+'</svg>';
+ }
+ $("trace").innerHTML=graph(pair.before,"原始")+graph(pair.after,"叠加干扰");
+ $("story").textContent="记录 "+pair.record+" · "+clock(pair.segment)+" 起，按距离在低分候选中排第 "+pair.rank+"，固定距离提示线为 "+f(data.examples.cut)+"。";
+}
+function stress(){
+ const rows=data.stress.filter(t=>t.noise===$("noise").value);
+ $("stress").innerHTML=["distance","diagonal","first","deep","rough"].map(k=>{
+  const a=rows.filter(t=>t.method===k),avg=c=>a.reduce((s,t)=>s+Number(t[c]),0)/a.length;
+  return row([labels[k],f(avg("auc")),k==="deep"?"—":pct(avg("original")/180),k==="deep"?"—":pct(avg("shifted")/180),pct(avg("higher"))],k==="distance");
+ }).join("");
+ $("illustration").hidden=!data.examples;if(data.examples)trace();
+}
+for(const id of ["db","gap","budget"])$(id).onchange=main;
+for(const id of ["person","rule","size"])$(id).onchange=heat;
+$("noise").onchange=stress;$("outcome").onchange=trace;
+main();heat();stress();
+</script>
+</html>

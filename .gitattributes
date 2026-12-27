@@ -10,4 +10,5 @@ calibration/** -text
 transfer/** -text
 risk/** -text
 deep/** -text
+ood/** -text
 

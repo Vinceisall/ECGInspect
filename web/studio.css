@@ -88,6 +88,12 @@ dialog::backdrop{background:#102e3b70}
 #countPanel summary{cursor:pointer;color:#14675f;font-weight:600}
 #countPanel .between{margin-top:8px;flex-wrap:wrap}
 .nav{gap:14px;padding-block:6px}nav{gap:5px}nav button,nav a{padding-inline:10px}
+#oodPanel{background:#fff;border:1px solid #d5e4eb;border-radius:7px;margin-top:8px;padding:9px 12px}
+#oodPanel.flag #oodLabel{color:#a14312}
+.oodScale{height:8px;margin:7px 0;background:#e2ecf2;position:relative;border-radius:4px}
+.oodScale:after{content:"";position:absolute;left:50%;top:-3px;height:14px;border-left:2px solid #132f46}
+.oodScale i{display:block;background:#187b81;height:100%;border-radius:4px}
+.flag .oodScale i{background:#d0732e}
 #deepPanel{padding:12px 15px;color:#173b53;background:#f0f6fa;border-left:4px solid #267b91;border-radius:6px;margin:10px 0}
 #deepMembers{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
 #deepMembers div{background:white;border-radius:5px;padding:5px 2px;text-align:center}

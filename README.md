@@ -1,6 +1,14 @@
 # ECGInspect · 心电信号智能复核系统
 
-**本地工作台 v0.11 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+**本地工作台 v0.12 · 离线实验版 v0.2.1**　面向医学人工智能课程、心电信号分析教学与算法调试。软件对已经记录完毕的心电首导联进行分段排序，帮助使用者决定先检查哪些心搏标记。不能用于患者诊断、临床监护或自动治疗决策。
+
+## 输入偏移与五网共同漏报
+
+点击工作台顶部的“OOD 实验”，可逐条查看 80 人的模拟干扰位置、漏掉的干扰和误报，并对照自然记录的共同漏报检出率。运行 `python ood_demo.py` 可生成独立的 ECGInspect-OOD.html，标准库即可生成汇总报告。
+
+单条复核选择“OOD · 局部频谱偏移”可检查本记录中能量异常升高的片段。选择“共同漏报 · 计数对照”或“共同漏报 · 排查模型”只核查五网校正预测均小于 0.5 次的候选。系统不会在缺少参考时自动认定漏报，也不会替换原有默认队列。
+
+每人选 30 段，局部频谱在 2400 段模拟干扰中找出 1465 段，隐藏层距离找出 577 段。在长程 ST 的真实低分候选中，每块选 18 段，按隐藏层距离排查命中 32/53 段共同漏报，按网络分歧命中 44/53，按预测均值命中 46/53。检测输入变化和排查真实错误要分别评价。[第九阶段实验与复算](ood/README.md) · [主方案](ood/plan.md) · [后续方案](ood/followup.md)
 
 ## 深度集成与模型核查
 
@@ -109,7 +117,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe build.py
 ```
 
-默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
+默认打包包含全部开发记录。执行 `build.py --lite` 可仅嵌入 105、108、203、208 号波形，仍保留全量统计。运行 `preview.py` 可在本机预览离线实验版，访问 http://127.0.0.1:8764/ 。如已有 Node.js 22 或更高版本，可执行 `node --test tests/studio.test.js tests/adaptive.test.js tests/calibration.test.js tests/transfer.test.js tests/risk.test.js tests/deep.test.js tests/ood.test.js` 检查前端交互逻辑。启动工作台不需要 Node.js。
 
 ## 工程结构
 

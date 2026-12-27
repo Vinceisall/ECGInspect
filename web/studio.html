@@ -8,8 +8,8 @@
 </head>
 <body>
 <header><div class="width nav">
-<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.11</small></div>
-<nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a><a id="adaptiveReplay" href="/adaptive" target="_blank" rel="noopener">反馈调度回放 ↗</a><a id="riskReplay" href="/risk" target="_blank" rel="noopener">风险决策实验 ↗</a><a id="deepReplay" href="/deep" target="_blank" rel="noopener">深度集成实验 ↗</a></nav>
+<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.12</small></div>
+<nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a><a id="adaptiveReplay" href="/adaptive" target="_blank" rel="noopener">反馈调度回放 ↗</a><a id="riskReplay" href="/risk" target="_blank" rel="noopener">风险决策实验 ↗</a><a id="deepReplay" href="/deep" target="_blank" rel="noopener">深度集成实验 ↗</a><a id="oodReplay" href="/ood" target="_blank" rel="noopener">OOD 实验 ↗</a></nav>
 <span class="local">●　仅本机运行</span></div></header>
 <main class="width">
 <div id="message" role="status" hidden></div>
@@ -64,7 +64,7 @@
 <div id="orderBar" class="row" hidden><label>查看顺序 <select id="visitOrder"><option value="score">全批分数优先</option><option value="triples">同记录每组 3 段</option><option value="record">逐条记录完成</option></select></label>
 <small id="switchInfo"></small></div>
 <div class="between title"><div><h1 id="recordTitle"></h1><p id="recordInfo"></p></div>
-<div class="row"><label id="sortLabel">排序依据 <select id="sort"><option value="score">融合模型</option><option value="average">深度集成 · 五网平均</option><option value="center">深度集成 · 校正计数</option><option value="deep">深度集成 · 网络分歧</option><option value="risk">风险感知 · 稳健换位</option><option value="transfer">跨库自适应 · 心搏模板</option><option value="cnn">一维卷积 · 逐秒定位</option><option value="ratio">分歧比例</option><option value="hybrid">分歧比例 · 同分看模型</option><option value="diff">算法分歧次数</option><option value="rr_ms">最大 RR 偏差</option><option value="time">按时间</option></select></label>
+<div class="row"><label id="sortLabel">排序依据 <select id="sort"><option value="score">融合模型</option><option value="spectral">OOD · 局部频谱偏移</option><option value="guard">共同漏报 · 排查模型</option><option value="consensus">共同漏报 · 计数对照</option><option value="audit">OOD · 一致低分排查</option><option value="distance">OOD · 全部片段</option><option value="average">深度集成 · 五网平均</option><option value="center">深度集成 · 校正计数</option><option value="deep">深度集成 · 网络分歧</option><option value="risk">风险感知 · 稳健换位</option><option value="transfer">跨库自适应 · 心搏模板</option><option value="cnn">一维卷积 · 逐秒定位</option><option value="ratio">分歧比例</option><option value="hybrid">分歧比例 · 同分看模型</option><option value="diff">算法分歧次数</option><option value="rr_ms">最大 RR 偏差</option><option value="time">按时间</option></select></label>
 <label id="budgetLabel">复核比例 <select id="budget"><option>5%</option><option selected>10%</option><option>20%</option><option>30%</option><option>100%</option></select></label>
 <a id="export" class="btn" download>导出 JSON</a></div></div>
 <p class="hint" id="training"></p>
@@ -84,6 +84,12 @@
 <div class="between"><b id="peakSecond"></b><span id="headCounts"></span></div>
 <section hidden id="deepPanel">
 <div class="between"><b id="deepTotal"></b><span id="deepRank"></span></div>
+<section id="oodPanel" hidden>
+<div class="between"><b id="oodLabel"></b><span id="oodCut"></span></div>
+<div class="oodScale"><i id="oodFill"></i></div>
+<div id="oodInfo"></div><div id="bandInfo"></div>
+<p class="hint">提示线取内部验证距离的第 95 百分位。中线仅用于隐藏层距离。频谱分数比较本记录各段能量。共同漏报排查仅检查五网均低于 0.5 次的片段，排序分数不能解释为出错概率。</p>
+</section>
 <div id="deepMembers" aria-label="五个网络各自经校正后的预测次数"></div>
 <div id="deepShares"><div id="deepBar"></div></div><div id="deepNote"></div>
 <p class="hint">每个网络的预测取 128 个校正层的均值。网络分歧用于排查模型可能失准的片段，五网平均与校正计数用于寻找检测错误。分歧小也可能集体出错。上方逐秒值取五网未校正均值。</p>

@@ -118,11 +118,15 @@ function byMethod(data,m){
 }
 function plan(data,m,b){
   const sorted=m==="risk"?data.risk.plans[parseInt(b,10)].order:byMethod(data,m);
-  const selected=sorted.slice(0,Math.ceil(data.windows*parseInt(b,10)/100));
-  return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]];
+  if(lowMode(m))sorted.sort((a,b)=>Number(data.ensemble.low[b])-Number(data.ensemble.low[a]));
+  const pool=lowMode(m)?sorted.filter(i=>data.ensemble.low[i]):sorted;
+  const selected=pool.slice(0,Math.ceil(data.windows*parseInt(b,10)/100));
+  return [sorted,selected,selected.find(i=>!data.states[i]?.done)??selected[0]??sorted[0]];
 }
 const sumRates=arr=>arr.reduce((a,b)=>a+b,0);
-const deepMode=m=>m==="deep"||m==="center"||m==="average";
+const lowMode=m=>["audit","guard","consensus"].includes(m);
+const oodMode=m=>lowMode(m)||m==="distance"||m==="spectral";
+const deepMode=m=>oodMode(m)||m==="deep"||m==="center"||m==="average";
 const waveMode=m=>deepMode(m)||m==="cnn"||m==="transfer"||m==="risk";
 async function attachDeep(data){
   if(data.ensemble)return;
@@ -132,7 +136,8 @@ async function attachDeep(data){
     throw Error("深度集成结果不完整，请打开 v0.11 工作台");
   data.ensemble=d;
   data.segments.forEach((s,i)=>{
-    s.center=d.center[i];s.deep=d.deep[i];
+    s.center=d.center[i];s.deep=d.deep[i];s.audit=s.distance=d.distance?.[i];
+    s.guard=d.guard?.[i];s.spectral=d.spectral?.[i];s.consensus=s.center;
     const bins=d.bins[i],seconds=bins[0].map((v,j)=>v+bins[1][j]);
     s.average=d.average[i];
     s.ensemble={bins,seconds,peak:seconds.indexOf(Math.max(...seconds))};
@@ -140,6 +145,19 @@ async function attachDeep(data){
 }
 function renderDeep(s){
   const d=record.ensemble,i=s.index;
+  $("oodPanel").hidden=!oodMode(sort);
+  if(oodMode(sort)){
+    const cutoff=d.cut.distance,high=s.distance>cutoff;
+    $("oodPanel").className=high?"flag":"";
+    $("oodLabel").textContent=(high?"超出参照范围":"未超提示线")+" · 距离 "+s.distance.toFixed(3);
+    $("oodCut").textContent="中线为提示线 "+cutoff.toFixed(3);
+    $("oodFill").style.width=Math.min(100,50*s.distance/cutoff)+"%";
+    const band=["0.2–1","1–5","5–15","15–35","35–55"][d.band[i]];
+    $("bandInfo").textContent=(record.windows<12?"记录较短，频谱比较仅供参考。":"")+
+      "局部频谱偏移 "+s.spectral.toFixed(2)+(s.spectral>0?" · 最大偏移频带 "+band+" Hz":"")+
+      (d.low[i]?" · 排查分数 "+s.guard.toPrecision(3):"");
+    $("oodInfo").textContent=(d.low[i]?"五网一致低分":"不满足一致低分条件")+" · 最高预测 "+Math.max(...d.members.map(v=>v[i])).toFixed(3)+" 次 · 距离排名 "+(byMethod(record,"distance").indexOf(i)+1)+"/"+record.windows;
+  }
   $("deepTotal").textContent="交叉均值 "+s.center.toFixed(4)+" 次 · 网络标准差 "+s.deep.toPrecision(3);
   $("deepRank").textContent="校正计数排名 "+(byMethod(record,"center").indexOf(i)+1)+" · 分歧排名 "+(byMethod(record,"deep").indexOf(i)+1);
   $("deepMembers").replaceChildren();
@@ -165,7 +183,13 @@ function renderDeep(s){
 }
 async function attachWave(data,method){
   if(!waveMode(method))return;
-  if(deepMode(method))return attachDeep(data);
+  if(deepMode(method)){
+    await attachDeep(data);
+    const d=data.ensemble;
+    if(oodMode(method)&&(!d.cut||![d.low,d.distance,d.guard,d.spectral,d.band].every(a=>a?.length===data.windows)))
+      throw Error("当前服务缺少 OOD 模型，请打开 v0.12 的新地址");
+    return;
+  }
   function checkRisk(source){
     if(method==="risk"&&(!source.risk||!source.transfer))throw Error("请启动 v0.10 工作台并打开新版本的地址");
   }
@@ -252,11 +276,17 @@ function render(){
 }
 function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
-  $("progress").max=queue.length;$("progress").value=completed;
+  $("progress").max=Math.max(1,queue.length);$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=ratioMode(sort)?"分歧比例":{score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
-  if(sort==="score"||waveMode(sort)||ratioMode(sort)){
+  if(oodMode(sort)){
+    const d=record.ensemble,low=d.low.filter(Boolean).length;
+    const flags=queue.filter(i=>d.distance[i]>d.cut.distance).length;
+    $("queueComparison").hidden=false;
+    $("queueComparison").textContent=lowMode(sort)&&!low?"没有一致低分候选，当前仅浏览波形。":
+      "全记录 "+low+" 段一致低分。本队列 "+flags+" 段超出距离提示线。"+(lowMode(sort)?"候选不足不补位。":"");
+  }else if(sort==="score"||waveMode(sort)||ratioMode(sort)){
     const baseline=new Set(byMethod(record,deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
@@ -298,14 +328,14 @@ function renderRisk(s){
   }
 }
 function renderSignal(s){
-  $("rank").textContent=(task?"本记录内排名 ":"第 ")+(order.indexOf(index)+1)+" / "+record.windows+" 位　·　"+(queue.includes(index)?"队列内":"队列外");
+  $("rank").textContent=!task&&lowMode(sort)&&!record.ensemble.low[index]?"非一致低分候选 · 队列外":(task?"本记录内排名 ":"第 ")+(order.indexOf(index)+1)+" / "+record.windows+" 位　·　"+(queue.includes(index)?"队列内":"队列外");
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
   const cnn=!task&&waveMode(sort),key=cnn?sort:"score";
   const deep=cnn&&deepMode(sort),view=deep?s.ensemble:s;
   $("deepPanel").hidden=!deep;
   if(deep)renderDeep(s);
-  $("modelLabel").textContent=deep?({deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
+  $("modelLabel").textContent=deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+view.peak)+" – "+clock(index*10+view.peak+1);
@@ -467,6 +497,10 @@ window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
 if(window.location.port){
   request("/api/health").then(info=>{
+    if(/^0\.(?:[0-9]|10|11)\./.test(info.version)){
+      $("oodReplay").removeAttribute("href");
+      $("oodReplay").textContent="OOD 实验需打开新版服务地址";
+    }
     if(/^0\.(?:[0-9]|10)\./.test(info.version)){
       $("deepReplay").removeAttribute("href");
       $("deepReplay").textContent="深度集成需打开新版服务地址";

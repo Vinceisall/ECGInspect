@@ -40,6 +40,7 @@ async function app(search=""){
       if(url==="/api/records/1")return result(data);
       if(url==="/api/records/1/deep-scores")return result({
         bins:[3,2,1].map(n=>[Array.from({length:10},(_,j)=>j===7?n:0),Array(10).fill(0)]),
+        low:[true,false,true],guard:[.5,.1,.3],spectral:[5,3,1],band:[2,1,0],distance:[2,4,1],cut:{distance:1.5},
         members:[1,2,3,4,5].map(x=>[x,1,2]),deep:[Math.sqrt(2),0,0],center:[3,1,2],average:[3,2,1],
         joint:[Math.sqrt(2),0,0],head:[0,0,0],interaction:[0,0,0]});
       if(url==="/api/records/1/wave-scores")return result({model:"wave-v1",
@@ -157,6 +158,21 @@ test("Deep scoring loads once, reorders and restores original second bins",async
   ui.sort.value="cnn";ui.sort.onchange();await flush();
   assert.equal(ui.deepPanel.hidden,true);
   assert.match(ui.peakSecond.textContent,/00:04/);
+});
+test("OOD audit keeps low consensus only and handles an empty candidate set",async()=>{
+  const {ui,read}=await app();
+  await read("loadRecord(1)");
+  ui.sort.value="audit";ui.budget.value="100%";ui.sort.onchange();await flush();
+  assert.deepEqual([...read("queue")],[0,2]);
+  assert.match(ui.oodLabel.textContent,/超出参照范围/);
+  assert.equal(ui.oodFill.style.width,"66.66666666666667%");
+  assert.match(ui.bandInfo.textContent,/5–15 Hz/);
+  assert.deepEqual([...read('plan(record,"guard","100%")[1]')],[0,2]);
+  assert.deepEqual([...read('plan(record,"spectral","100%")[1]')],[0,1,2]);
+  read("record.ensemble.low.fill(false)");
+  assert.deepEqual([...read('plan(record,"audit","10%")[1]')],[]);
+  assert.equal(read('plan(record,"audit","10%")[2]'),1);
+  assert.deepEqual([...read('plan(record,"distance","100%")[1]')],[1,0,2]);
 });
 test("Batch selection, preview, task creation and automatic cross-record transition",async()=>{
   const {ui,calls,read}=await app("?view=batch");

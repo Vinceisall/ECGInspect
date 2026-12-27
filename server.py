@@ -15,7 +15,9 @@ from transfer_model import adapt
 from risk_model import report as risk_report
 from risk_demo import build as risk_page
 from deep_demo import build as deep_page
-from deep_model import estimate as deep_estimate
+from ood_model import profile as ood_profile
+from guard_model import assess
+from ood_demo import build as ood_page
 from count_calibration import preview as calibration_preview
 import numpy as np
 from inference import MAX_DATA, MAX_HEADER, InvalidRecord, analyze, identify
@@ -24,7 +26,7 @@ from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
 PORT = 8765
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -88,6 +90,10 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/ood")
+    def ood_replay():
+        return HTMLResponse(ood_page())
 
     @api.get("/deep")
     def deep_replay():
@@ -197,21 +203,20 @@ def make_app(filename=None, port=PORT):
         rows, raw = store.signal_input(rid)
         peaks = [np.array([p for row in rows for p in row[key]], dtype=int)
                  for key in ("primary","secondary")]
-        return encode(np.frombuffer(raw,dtype="<f4"), *peaks, len(rows))
+        signal = np.frombuffer(raw,dtype="<f4")
+        return encode(signal, *peaks, len(rows)), signal
 
     @api.get("/api/records/{rid}/deep-scores")
     def deep_scores(rid:RecordId):
         with guard:
-            channels = model_input(rid)
-        result = deep_estimate(channels)
-        # Match the study's sum within each model before averaging across models.
-        result["average"] = result.pop("raw").mean(axis=0)
-        return {k: v.tolist() for k, v in result.items()}
+            channels, signal = model_input(rid)
+        result = assess(channels,signal)
+        return dict(cut=ood_profile()["cut"], **{k:v.tolist() for k,v in result.items()})
 
     @api.get("/api/records/{rid}/wave-scores")
     def wave_scores(rid:RecordId):
         with guard:
-            channels = model_input(rid)
+            channels, _ = model_input(rid)
             bins = symmetric(channels)
             scores = bins.sum((1,2)).astype(float)
             adjusted, info = adapt(channels, scores)
