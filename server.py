@@ -32,9 +32,11 @@ from storage import Conflict, Library, Missing
 
 from rank_live import explain as rank_scores
 from rank_demo import build as rank_page
+from cost_demo import build as cost_page
+from cost_swap import explain as cost_scores
 
 PORT = 8765
-VERSION = "0.15.0"
+VERSION = "0.16.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -98,6 +100,15 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/cost")
+    def cost_replay():
+        return HTMLResponse(cost_page())
+
+    @api.get("/api/records/{rid}/cost-scores")
+    def cost_record(rid:RecordId):
+        with guard:
+            return cost_scores(*model_input(rid))
 
     @api.get("/ranking")
     def rank_replay():

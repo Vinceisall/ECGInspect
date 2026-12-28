@@ -1,0 +1,1099 @@
+{
+  "rows": {
+    "mit-101": {
+      "events": 3,
+      "oracle": 3,
+      "methods": {
+        "equal": {
+          "soft": 2.999997854232788,
+          "hard": 3
+        },
+        "sqrt": {
+          "soft": 2.9999992847442627,
+          "hard": 3
+        },
+        "linear": {
+          "soft": 2.999998927116394,
+          "hard": 3
+        },
+        "count": {
+          "soft": 2.9999935626983643,
+          "hard": 3
+        },
+        "base": {
+          "soft": 2.9999860525131226,
+          "hard": 3
+        },
+        "prior": {
+          "soft": 2.9999974966049194,
+          "hard": 3
+        },
+        "uniform": {
+          "soft": 2.996909737586975,
+          "hard": 3
+        },
+        "swap": {
+          "soft": 2.9999799728393555,
+          "hard": 3
+        }
+      }
+    },
+    "mit-105": {
+      "events": 29,
+      "oracle": 29,
+      "methods": {
+        "equal": {
+          "soft": 27.793954253196716,
+          "hard": 28
+        },
+        "sqrt": {
+          "soft": 27.43108969926834,
+          "hard": 28
+        },
+        "linear": {
+          "soft": 27.155561804771423,
+          "hard": 27
+        },
+        "count": {
+          "soft": 27.23018592596054,
+          "hard": 28
+        },
+        "base": {
+          "soft": 27.09857326745987,
+          "hard": 28
+        },
+        "prior": {
+          "soft": 27.769948065280914,
+          "hard": 28
+        },
+        "uniform": {
+          "soft": 26.680713653564453,
+          "hard": 28
+        },
+        "swap": {
+          "soft": 27.261939346790314,
+          "hard": 28
+        }
+      }
+    },
+    "mit-119": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "mit-212": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "mit-234": {
+      "events": 3,
+      "oracle": 3,
+      "methods": {
+        "equal": {
+          "soft": 3.0,
+          "hard": 3
+        },
+        "sqrt": {
+          "soft": 3.0,
+          "hard": 3
+        },
+        "linear": {
+          "soft": 3.0,
+          "hard": 3
+        },
+        "count": {
+          "soft": 2.999997615814209,
+          "hard": 3
+        },
+        "base": {
+          "soft": 2.999991536140442,
+          "hard": 3
+        },
+        "prior": {
+          "soft": 3.0,
+          "hard": 3
+        },
+        "uniform": {
+          "soft": 2.9899624586105347,
+          "hard": 3
+        },
+        "swap": {
+          "soft": 2.9999812841415405,
+          "hard": 3
+        }
+      }
+    },
+    "svdb-804": {
+      "events": 1,
+      "oracle": 1,
+      "methods": {
+        "equal": {
+          "soft": 1.0,
+          "hard": 1
+        },
+        "sqrt": {
+          "soft": 1.0,
+          "hard": 1
+        },
+        "linear": {
+          "soft": 1.0,
+          "hard": 1
+        },
+        "count": {
+          "soft": 0.9999984502792358,
+          "hard": 1
+        },
+        "base": {
+          "soft": 0.9999951124191284,
+          "hard": 1
+        },
+        "prior": {
+          "soft": 1.0,
+          "hard": 1
+        },
+        "uniform": {
+          "soft": 0.997468113899231,
+          "hard": 1
+        },
+        "swap": {
+          "soft": 0.9999920129776001,
+          "hard": 1
+        }
+      }
+    },
+    "svdb-807": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "svdb-808": {
+      "events": 8,
+      "oracle": 8,
+      "methods": {
+        "equal": {
+          "soft": 7.999996900558472,
+          "hard": 8
+        },
+        "sqrt": {
+          "soft": 7.999999642372131,
+          "hard": 8
+        },
+        "linear": {
+          "soft": 8.0,
+          "hard": 8
+        },
+        "count": {
+          "soft": 7.999938368797302,
+          "hard": 8
+        },
+        "base": {
+          "soft": 7.999818444252014,
+          "hard": 8
+        },
+        "prior": {
+          "soft": 7.999998331069946,
+          "hard": 8
+        },
+        "uniform": {
+          "soft": 7.9905104637146,
+          "hard": 8
+        },
+        "swap": {
+          "soft": 7.999857187271118,
+          "hard": 8
+        }
+      }
+    },
+    "svdb-809": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "svdb-811": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "svdb-825": {
+      "events": 1,
+      "oracle": 1,
+      "methods": {
+        "equal": {
+          "soft": 0.999993085861206,
+          "hard": 1
+        },
+        "sqrt": {
+          "soft": 0.9999992847442627,
+          "hard": 1
+        },
+        "linear": {
+          "soft": 0.9999997615814209,
+          "hard": 1
+        },
+        "count": {
+          "soft": 0.9999676942825317,
+          "hard": 1
+        },
+        "base": {
+          "soft": 0.9998857975006104,
+          "hard": 1
+        },
+        "prior": {
+          "soft": 0.9999979734420776,
+          "hard": 1
+        },
+        "uniform": {
+          "soft": 0.9602153301239014,
+          "hard": 1
+        },
+        "swap": {
+          "soft": 0.9997928738594055,
+          "hard": 1
+        }
+      }
+    },
+    "svdb-829": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "svdb-840": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "svdb-849": {
+      "events": 8,
+      "oracle": 8,
+      "methods": {
+        "equal": {
+          "soft": 7.553878009319305,
+          "hard": 7
+        },
+        "sqrt": {
+          "soft": 7.358063787221909,
+          "hard": 7
+        },
+        "linear": {
+          "soft": 7.218456253409386,
+          "hard": 7
+        },
+        "count": {
+          "soft": 7.602437973022461,
+          "hard": 8
+        },
+        "base": {
+          "soft": 7.723091006278992,
+          "hard": 8
+        },
+        "prior": {
+          "soft": 7.494285404682159,
+          "hard": 8
+        },
+        "uniform": {
+          "soft": 7.551585674285889,
+          "hard": 8
+        },
+        "swap": {
+          "soft": 7.695080578327179,
+          "hard": 8
+        }
+      }
+    },
+    "svdb-850": {
+      "events": 1,
+      "oracle": 1,
+      "methods": {
+        "equal": {
+          "soft": 0.9999216794967651,
+          "hard": 1
+        },
+        "sqrt": {
+          "soft": 0.9999799728393555,
+          "hard": 1
+        },
+        "linear": {
+          "soft": 0.999984622001648,
+          "hard": 1
+        },
+        "count": {
+          "soft": 0.9990156888961792,
+          "hard": 1
+        },
+        "base": {
+          "soft": 0.9984520673751831,
+          "hard": 1
+        },
+        "prior": {
+          "soft": 0.999946117401123,
+          "hard": 1
+        },
+        "uniform": {
+          "soft": 0.9850719571113586,
+          "hard": 1
+        },
+        "swap": {
+          "soft": 0.9987213015556335,
+          "hard": 1
+        }
+      }
+    },
+    "svdb-857": {
+      "events": 13,
+      "oracle": 13,
+      "methods": {
+        "equal": {
+          "soft": 12.999945044517517,
+          "hard": 13
+        },
+        "sqrt": {
+          "soft": 12.999991536140442,
+          "hard": 13
+        },
+        "linear": {
+          "soft": 12.999994277954102,
+          "hard": 13
+        },
+        "count": {
+          "soft": 12.998186647891998,
+          "hard": 13
+        },
+        "base": {
+          "soft": 12.997179448604584,
+          "hard": 13
+        },
+        "prior": {
+          "soft": 12.999979496002197,
+          "hard": 13
+        },
+        "uniform": {
+          "soft": 12.97500616312027,
+          "hard": 13
+        },
+        "swap": {
+          "soft": 12.997524380683899,
+          "hard": 13
+        }
+      }
+    },
+    "svdb-868": {
+      "events": 16,
+      "oracle": 16,
+      "methods": {
+        "equal": {
+          "soft": 13.15095217525959,
+          "hard": 13
+        },
+        "sqrt": {
+          "soft": 13.118709044530988,
+          "hard": 13
+        },
+        "linear": {
+          "soft": 13.082309582125163,
+          "hard": 13
+        },
+        "count": {
+          "soft": 13.177652506390586,
+          "hard": 13
+        },
+        "base": {
+          "soft": 13.162911469116807,
+          "hard": 13
+        },
+        "prior": {
+          "soft": 13.155872105620801,
+          "hard": 13
+        },
+        "uniform": {
+          "soft": 12.669748540967703,
+          "hard": 13
+        },
+        "swap": {
+          "soft": 13.157751692924649,
+          "hard": 13
+        }
+      }
+    },
+    "svdb-869": {
+      "events": 2,
+      "oracle": 2,
+      "methods": {
+        "equal": {
+          "soft": 1.999999761581421,
+          "hard": 2
+        },
+        "sqrt": {
+          "soft": 2.0,
+          "hard": 2
+        },
+        "linear": {
+          "soft": 2.0,
+          "hard": 2
+        },
+        "count": {
+          "soft": 1.9999958276748657,
+          "hard": 2
+        },
+        "base": {
+          "soft": 1.999984622001648,
+          "hard": 2
+        },
+        "prior": {
+          "soft": 1.9999998807907104,
+          "hard": 2
+        },
+        "uniform": {
+          "soft": 1.9960976243019104,
+          "hard": 2
+        },
+        "swap": {
+          "soft": 1.9999808073043823,
+          "hard": 2
+        }
+      }
+    },
+    "svdb-875": {
+      "events": 0,
+      "oracle": 0,
+      "methods": {
+        "equal": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "sqrt": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "linear": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "count": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "base": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "prior": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "uniform": {
+          "soft": 0.0,
+          "hard": 0
+        },
+        "swap": {
+          "soft": 0.0,
+          "hard": 0
+        }
+      }
+    },
+    "svdb-881": {
+      "events": 18,
+      "oracle": 18,
+      "methods": {
+        "equal": {
+          "soft": 16.567242622973254,
+          "hard": 17
+        },
+        "sqrt": {
+          "soft": 16.747526583974746,
+          "hard": 17
+        },
+        "linear": {
+          "soft": 16.781546342439142,
+          "hard": 17
+        },
+        "count": {
+          "soft": 16.05126453615685,
+          "hard": 17
+        },
+        "base": {
+          "soft": 15.827599891112186,
+          "hard": 17
+        },
+        "prior": {
+          "soft": 16.484672865476966,
+          "hard": 17
+        },
+        "uniform": {
+          "soft": 14.66523780929856,
+          "hard": 16
+        },
+        "swap": {
+          "soft": 15.838275934514968,
+          "hard": 17
+        }
+      }
+    },
+    "svdb-889": {
+      "events": 2,
+      "oracle": 2,
+      "methods": {
+        "equal": {
+          "soft": 1.9934353828430176,
+          "hard": 2
+        },
+        "sqrt": {
+          "soft": 1.9977777600288391,
+          "hard": 2
+        },
+        "linear": {
+          "soft": 1.9987238049507141,
+          "hard": 2
+        },
+        "count": {
+          "soft": 1.9911475777626038,
+          "hard": 2
+        },
+        "base": {
+          "soft": 1.9799917936325073,
+          "hard": 2
+        },
+        "prior": {
+          "soft": 1.9940645098686218,
+          "hard": 2
+        },
+        "uniform": {
+          "soft": 1.8856511116027832,
+          "hard": 2
+        },
+        "swap": {
+          "soft": 1.9856196641921997,
+          "hard": 2
+        }
+      }
+    },
+    "incart-I20": {
+      "events": 634,
+      "oracle": 247,
+      "methods": {
+        "equal": {
+          "soft": 208.06199436603038,
+          "hard": 223
+        },
+        "sqrt": {
+          "soft": 213.249014346233,
+          "hard": 223
+        },
+        "linear": {
+          "soft": 215.35766594945875,
+          "hard": 223
+        },
+        "count": {
+          "soft": 200.40073046910766,
+          "hard": 239
+        },
+        "base": {
+          "soft": 201.03456241959066,
+          "hard": 236
+        },
+        "prior": {
+          "soft": 210.55300421528358,
+          "hard": 223
+        },
+        "uniform": {
+          "soft": 196.27761652841582,
+          "hard": 239
+        },
+        "swap": {
+          "soft": 200.03102028203284,
+          "hard": 239
+        }
+      }
+    },
+    "incart-I23": {
+      "events": 12,
+      "oracle": 12,
+      "methods": {
+        "equal": {
+          "soft": 11.99952119588852,
+          "hard": 12
+        },
+        "sqrt": {
+          "soft": 11.999355375766754,
+          "hard": 12
+        },
+        "linear": {
+          "soft": 11.997475743293762,
+          "hard": 12
+        },
+        "count": {
+          "soft": 11.994233012199402,
+          "hard": 12
+        },
+        "base": {
+          "soft": 11.989837169647217,
+          "hard": 12
+        },
+        "prior": {
+          "soft": 11.99933248758316,
+          "hard": 12
+        },
+        "uniform": {
+          "soft": 11.868411779403687,
+          "hard": 12
+        },
+        "swap": {
+          "soft": 11.991861701011658,
+          "hard": 12
+        }
+      }
+    },
+    "incart-I27": {
+      "events": 82,
+      "oracle": 69,
+      "methods": {
+        "equal": {
+          "soft": 62.794948148824915,
+          "hard": 64
+        },
+        "sqrt": {
+          "soft": 63.56779905542862,
+          "hard": 67
+        },
+        "linear": {
+          "soft": 63.8413704385307,
+          "hard": 67
+        },
+        "count": {
+          "soft": 61.46258962794673,
+          "hard": 67
+        },
+        "base": {
+          "soft": 61.73208013072144,
+          "hard": 67
+        },
+        "prior": {
+          "soft": 63.28362103356085,
+          "hard": 67
+        },
+        "uniform": {
+          "soft": 57.85435444395989,
+          "hard": 67
+        },
+        "swap": {
+          "soft": 61.344178476254456,
+          "hard": 67
+        }
+      }
+    },
+    "incart-I29": {
+      "events": 1413,
+      "oracle": 342,
+      "methods": {
+        "equal": {
+          "soft": 281.33423715065686,
+          "hard": 311
+        },
+        "sqrt": {
+          "soft": 286.8943641987334,
+          "hard": 300
+        },
+        "linear": {
+          "soft": 289.25445412861654,
+          "hard": 300
+        },
+        "count": {
+          "soft": 270.0926576803763,
+          "hard": 315
+        },
+        "base": {
+          "soft": 271.1030398323569,
+          "hard": 313
+        },
+        "prior": {
+          "soft": 283.96080238867796,
+          "hard": 312
+        },
+        "uniform": {
+          "soft": 264.43919435457065,
+          "hard": 312
+        },
+        "swap": {
+          "soft": 269.73730459028957,
+          "hard": 315
+        }
+      }
+    },
+    "incart-I33": {
+      "events": 8,
+      "oracle": 8,
+      "methods": {
+        "equal": {
+          "soft": 7.999524831771851,
+          "hard": 8
+        },
+        "sqrt": {
+          "soft": 7.999673306941986,
+          "hard": 8
+        },
+        "linear": {
+          "soft": 7.997234642505646,
+          "hard": 8
+        },
+        "count": {
+          "soft": 7.998234689235687,
+          "hard": 8
+        },
+        "base": {
+          "soft": 7.990630388259888,
+          "hard": 8
+        },
+        "prior": {
+          "soft": 7.999204397201538,
+          "hard": 8
+        },
+        "uniform": {
+          "soft": 7.830717861652374,
+          "hard": 8
+        },
+        "swap": {
+          "soft": 7.9942434430122375,
+          "hard": 8
+        }
+      }
+    },
+    "incart-I40": {
+      "events": 19,
+      "oracle": 19,
+      "methods": {
+        "equal": {
+          "soft": 18.999953746795654,
+          "hard": 19
+        },
+        "sqrt": {
+          "soft": 18.9999942779541,
+          "hard": 19
+        },
+        "linear": {
+          "soft": 18.99999690055847,
+          "hard": 19
+        },
+        "count": {
+          "soft": 18.99883133172989,
+          "hard": 19
+        },
+        "base": {
+          "soft": 18.997613549232483,
+          "hard": 19
+        },
+        "prior": {
+          "soft": 18.999982953071594,
+          "hard": 19
+        },
+        "uniform": {
+          "soft": 18.921903610229492,
+          "hard": 19
+        },
+        "swap": {
+          "soft": 18.99756544828415,
+          "hard": 19
+        }
+      }
+    }
+  },
+  "methods": {
+    "equal": {
+      "hard": 736,
+      "soft": 690.2494962098083,
+      "dense": 598
+    },
+    "sqrt": {
+      "hard": 728,
+      "soft": 701.3633371569231,
+      "dense": 590
+    },
+    "linear": {
+      "hard": 727,
+      "soft": 705.6847731793133,
+      "dense": 590
+    },
+    "count": {
+      "hard": 760,
+      "soft": 668.9970591862234,
+      "dense": 621
+    },
+    "base": {
+      "hard": 755,
+      "soft": 670.6352239982157,
+      "dense": 616
+    },
+    "prior": {
+      "hard": 741,
+      "soft": 695.6947097216191,
+      "dense": 602
+    },
+    "uniform": {
+      "hard": 756,
+      "soft": 652.5363772164201,
+      "dense": 618
+    },
+    "swap": {
+      "hard": 760,
+      "soft": 668.0306709782672,
+      "dense": 621
+    }
+  },
+  "source": "91a10959f6f19b25d868f068ec0fe236d4950fa590ac8250c3862abd4676314f",
+  "weights": {
+    "cost/equal-7411.json": "0647554820260723f01b44d339d1e9bb3188a41b4ef41be261484b6a6b901210",
+    "cost/equal-7412.json": "a72a194a4ddbc1fb768da7de9f8169cda453b67d0e4d058c1960cae6efdb651b",
+    "cost/equal-7413.json": "7f53a2e7bf1c1a36fa229ac9fba64c80e7974d24cc4d35ecf824262e23f3a2f0",
+    "cost/sqrt-7411.json": "b5a58f8be2f6c2af1b38bbdf2dce3afdecb6480dc8e46be5d84c2baf4f73d49e",
+    "cost/sqrt-7412.json": "09f983b3c09ce8c5e64fe14ad79a20258609343b0535f000efc344117cbb5a19",
+    "cost/sqrt-7413.json": "a5fe546682fa67fc64337e3beec0fd93e081b0bf39dd123466f14620eff1a908",
+    "cost/linear-7411.json": "ee5986c86a25eb7658f18047f2f29ec4ea9de3ab61a76de42f73f0b58c404fae",
+    "cost/linear-7412.json": "8ad0cbdfb71f48c0e5c5c4d8bb5503736954d35d5f5194f8460132b8245a1f37",
+    "cost/linear-7413.json": "d4057e13bcd0f9d7c13e1df593f366dcad9ccda39d3b4c8fefcacd274815ccaf",
+    "cost/count-7411.json": "8e7d60a4a64e394f0a21415a9929e4c347b1997464145e7d962a6044506ff719",
+    "cost/count-7412.json": "f7eec25bf7d909f5c123a669e13682168b056058a905fa3e5bf02484069245bf",
+    "cost/count-7413.json": "8a9879a4ed36ecc60365698aa8586152cc0fc46720a14d1dc8a7ff79a8f6dfea",
+    "robust/single-7411.json": "60e224475c62dc2fa63733b274c23700eadba2d229e269e09f4f764ee3153884",
+    "robust/single-7412.json": "c910604c4ae72b1af178b13be92f08003866da13e30f929350ed7fe0de2d54dc",
+    "robust/single-7413.json": "f4a8590d0675c78630da74060a422975619816ae722469a94aaf7a93bd086237",
+    "ranking/later/ftpure-7411.json": "8a2eef5487399132e5e96ab2f37080c9348199a3dee485178bc78b0b9bd4c03f",
+    "ranking/later/ftpure-7412.json": "3f9a7e61193b772ee4b7523048018b12ab1d5311d8a4e4a9179635ea4ea8f02a",
+    "ranking/later/ftpure-7413.json": "31d246591f6cdc450b607dcda1e116c6d97696ed20a3c366d3d1af1066970caf",
+    "cost/uniform-7411.json": "1670da9ec6c4056d27403aa400beaeaee30d10ef0b63806ba1a5854a384bae0a",
+    "cost/uniform-7412.json": "0c0db644327cc27bab713bf4174992d91512f3167a99b998d828b80b014e0034",
+    "cost/uniform-7413.json": "d31fb90df2fd4a4e390edcf9c97a902b8fcadf1236bedda06194558531fc7c31",
+    "cost/swap-7411.json": "b21052054952d72d2076cd56fc5f2b605d1f994dacd56ec9e6ad92d86a6d0310",
+    "cost/swap-7412.json": "26d0e3b0bc2f8683f23388b8ae29ff3848872ed3b8419d35093ad035a8fb44d7",
+    "cost/swap-7413.json": "7c16dbabbcdbded580887fcd22efb256c79e781a1eb037e4e70fd7ed62bce2d1"
+  }
+}

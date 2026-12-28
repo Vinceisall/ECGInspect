@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代价敏感排序 · ECGInspect</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f7;color:#13353f;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10333e;color:#e2f0f0}header div,main{max-width:1100px;margin:auto;padding:22px}header div{display:flex;justify-content:space-between;padding-block:15px}header b{color:#77e2c8;font-size:18px}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(22px,3vw,32px)}h2{font-size:18px}p,small{color:#48656c}small{font-size:14px}
+section,article{padding:20px;border-radius:12px;background:white;border:1px solid #d9e5e7}section,form,.split{margin:16px 0}
+form,.metrics,.split{display:grid;gap:12px}form{grid-template-columns:1.25fr 1fr 1fr 1.4fr}.metrics{grid-template-columns:repeat(4,1fr)}.split{grid-template-columns:1fr 1fr}strong{display:block;font-size:27px;letter-spacing:-.4px}
+select{font:inherit;background:white;border:1px solid #9db8bd;border-radius:7px;width:100%;padding:9px 6px;color:#12333d;margin-top:4px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:7px 10px;border-bottom:1px solid #e1eaeb}th{color:#44626b;font-weight:500}th:first-child,td:first-child{text-align:left}.focus{background:#e1f5f0;color:#095c52;font-weight:650}.ref{background:#edf2f8}.scroll{overflow:auto}.track{display:block;background:#e5edef;border-radius:2px;min-width:90px}.track i{display:block;height:10px;background:#92aab3;border-radius:2px}.focus i,.good{background:#087a68}.ref i{background:#385a78}.bad{background:#c4663c}
+#rule{font-weight:600;color:#13353f}#outcome{background:#edf6f6;padding:12px;color:#1a4850;border-left:4px solid #157b73;margin:14px 0 0}
+#bars{max-height:253px;overflow:auto;margin-top:14px}.row{display:grid;grid-template-columns:84px 1fr 54px;align-items:center;gap:8px;text-align:right;margin:4px 0}.row span:first-child{text-align:left}
+.axis{position:relative;min-height:16px;background:linear-gradient(90deg,transparent 49.7%,#b3c6c8 49.7%,#b3c6c8 50.3%,transparent 50.3%)}.axis i{position:absolute;top:2px;height:12px;border-radius:2px}
+#flag{font-size:13px;margin-left:6px;background:#e1efef;border-radius:4px;padding:4px 8px}
+@media(max-width:790px){main,section,article{padding:13px}form,.metrics{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}strong{font-size:22px}td,th{padding:6px}header div{padding:12px}}
+</style>
+<header><div><b>ECGInspect</b> 排序实验室　/　v0.16</div></header>
+<main>
+<h1>错误集中时，怎样用好有限的复核名额？</h1>
+<p>同一条半小时心电分为 180 个十秒片段。每次漏检或误检各计一次，比较不同训练目标能把多少次错误带进复核队列。</p>
+<form>
+<label>数据库<select id="db"><option value="st">长程 ST · 主分析</option><option value="af">长程房颤 · 复验</option></select></label>
+<label>记录范围<select id="subset"><option value="all">全部时间块</option><option value="dense">高密度 ≥ 45 次</option><option value="other">其余 &lt; 45 次</option></select></label>
+<label>每半小时预算<select id="budget"><option value="9">9 段 · 1.5 分钟</option><option value="18" selected>18 段 · 3 分钟</option><option value="36">36 段 · 6 分钟</option></select></label>
+<label>与对照比较<select id="method"><option value="linear">线性加权</option><option value="sqrt">平方根加权</option><option value="base">原强基线</option><option value="count">同程计数</option><option value="prior">上轮纯排序</option><option value="uniform">等权换位 · 追加</option><option value="swap">代价换位 · 追加</option></select></label>
+</form>
+<div aria-live="polite">
+<section class="metrics">
+<div>可计分错误<strong id="events"></strong></div><div>入选的错误<strong id="hits"></strong></div><div>覆盖净变化（次）<strong id="gain"></strong></div><div>覆盖率差（百分点）<strong id="delta"></strong></div>
+</section>
+<section><h2>各方法选中多少次错误 <span id="flag"></span></h2>
+<p id="rule"></p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>计次覆盖率</th><th>入选次数</th><th>漏检</th><th>误检</th><th>距上限</th><th>覆盖比例</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="outcome"></p>
+</section>
+<div class="split">
+<article><h2>谁从换位中获益？</h2><p id="groups"></p><div id="bars"></div><small>仅列覆盖数变化的来源，按绝对变化排序。左减右增，柱长按本组最大绝对变化缩放。</small></article>
+<article><h2>结果依赖个别记录吗？</h2>
+<p id="ci"></p><p id="macro"></p><p id="leave"></p><p id="seeds"></p><small id="alt"></small></article>
+</div>
+</div>
+<section><h2>把同样的名额分给不同记录</h2>
+<p>事后探索，仅跟随数据库切换。固定每块平均 18 段，纳入全部时间块。以同程计数预测分配名额，三种方法共用每块 9 至 36 段的配额，各自决定块内顺序。</p>
+<div class="scroll"><table><thead><tr><th>条内评分</th><th>平均分配</th><th>弹性分配</th><th>净变化</th></tr></thead><tbody id="flexRows"></tbody></table></div>
+<p id="allocation"></p><p id="smallBatch"></p><small>所有同起点时间块组成一批。小批复算固定每批四条。三十轮共用同一批记录，只检验分组敏感性。上限使用参考真值，实际调度不读取真值。</small></section>
+<section><h2>为什么还要单独检验实际入选结果？</h2>
+<p id="internal"></p>
+<p>等权排序先将每块损失除以该块十八段最多能覆盖的错误数 H。线性加权将它乘回 H，平方根加权取中间强度。追加实验只对进出队列能带来真实收益的片段对计算排序损失，同时保留计数训练。</p>
+<p>主比较固定为长程 ST 全部时间块、每块 18 段、线性加权减等权排序。长程 ST 取第 600–720 分钟，按人聚类。长程房颤取第 180–240 分钟，按记录聚类。两库均为此前研究人群的新时段。追加分析与其他预算仅用于探索。</p>
+<small>45 次为原样训练记录的上四分位数。分层仅用于事后计分，工作台不读取参考来选择模型。上限假设预先知道每段的错误数。无效片段仍占名额，实际纠错和人工耗时未测量。</small>
+</section>
+</main>
+<script>
+const data=/*DATA*/null;
+const names={"equal":"等权排序","sqrt":"平方根加权","linear":"线性加权","count":"同程计数","base":"原强基线","prior":"上轮纯排序","uniform":"等权换位","swap":"代价换位"};
+const el=id=>document.getElementById(id),put=(id,t)=>el(id).textContent=t;
+const sign=v=>v>0?"+"+v:String(v),pct=x=>x==null?"—":(100*x).toFixed(2);
+const bounds=pair=>pair?pair.map(pct).join(" 至 ")+" 个百分点":"不可估计";
+function render(){
+ const db=el("db").value,k=el("budget").value,g=el("subset").value,m=el("method").value;
+ const audit=data.allocation.results[db],rounds=data.allocation.rounds[db];
+ el("flexRows").innerHTML=Object.entries(audit.arms).map(([key,x])=>"<tr><td>"+names[key]+"</td><td>"+x.fixed+"</td><td>"+x.flex+"</td><td>"+sign(x.flex-x.fixed)+"</td></tr>").join("");
+ put("allocation","共 "+audit.slots+" 个名额。平均分配的事后上限为 "+audit.upper+" 次，弹性上限为 "+audit.bounded+" 次。用同程计数排序，"+audit.positive+" 个来源增加，"+audit.negative+" 个来源减少，单个来源最大损失 "+(-audit.largest_loss)+" 次。");
+ put("smallBatch","改为每批四条，重新分组 30 次。同程计数覆盖 "+Math.min(...rounds)+" 至 "+Math.max(...rounds)+" 次，与平均分配相比净变化 "+sign(Math.min(...rounds)-audit.fixed)+" 至 "+sign(Math.max(...rounds)-audit.fixed)+" 次。");
+ const ext=["swap","uniform"].includes(m),base=ext?"count":"equal";
+ const main=data.primary[db][k][g],more=data.extra[db][k][g];
+ if(!main||!more){
+   for(const id of ["events","hits","gain","delta","rows","bars","groups","ci","leave","alt","macro","seeds","flag","outcome"])el(id).replaceChildren();
+   put("rule","该组没有可评价的时间块。");return;
+ }
+ const methods={...main.methods,uniform:more.methods.uniform,swap:more.methods.swap};
+ const current=ext?more.methods:main.methods,v=current[m],b=current[base],p=v.paired;
+ const diff=v.hits-b.hits;
+ put("events",main.events);put("hits",v.hits);put("gain",sign(diff));put("delta",pct(p.delta));
+ put("flag",ext?"追加实验":db==="st"&&k==="18"&&m==="linear"&&g==="all"?"预定主比较":"补充比较");
+ put("rule",names[m]+" 对比"+names[base]+"　·　"+main.blocks+" 个半小时块，"+main.slots+" 个名额，事后上限 "+main.oracle+" 次");
+ el("rows").innerHTML=Object.entries(methods).map(([key,w])=>{
+  const coverage=main.events?pct(w.hits/main.events)+"%":"—";
+  return '<tr class="'+(key===m?"focus":key===base?"ref":"")+'"><td>'+names[key]+(key===base?" · 对照":"")+"</td><td>"+coverage+"</td><td>"+w.hits+"</td><td>"+w.fn+"</td><td>"+(w.hits-w.fn)+"</td><td>"+w.gap+'</td><td><span class="track"><i style="width:'+(main.events?coverage:"0%")+'"></i></span></td></tr>';
+ }).join("");
+ put("outcome","替换 "+v.swaps+" 段。换入片段带来 "+v.entered+" 次错误，换出片段带走 "+v.left+" 次，净变化 "+sign(diff)+" 次。新队列有 "+v.invalid+" 段无法计分。");
+ const unit=db==="st"?"人":"条记录";
+ put("groups",p.positive+" "+unit+"增加，"+p.negative+" "+unit+"减少，"+(p.groups-p.positive-p.negative)+" "+unit+"不变。");
+ const entries=Object.entries(p.clusters).sort((a,b)=>Math.abs(b[1][0])-Math.abs(a[1][0]));
+ const peak=entries.length?Math.abs(entries[0][1][0]):1;
+ el("bars").innerHTML=entries.map(([id,[a]])=>'<div class="row"><span>'+id+'</span><div class="axis"><i class="'+(a>0?"good":"bad")+'" style="'+(a>0?"left":"right")+':50%;width:'+50*Math.abs(a)/peak+'%"></i></div><span>'+sign(a)+'</span></div>').join("")||"各来源的覆盖数均相同。";
+ put("ci","按来源配对重抽样一万次，覆盖率差的 95% 区间为 "+bounds(p.ci)+"。");
+ put("macro","在有错误的 "+p.contributing+" "+unit+"中，每个来源等权的平均差为 "+pct(p.macro)+" 个百分点。");
+ let t="逐一移除一个来源后，覆盖率差范围为 "+bounds(p.leave)+"。";
+ if(entries.length){const [id,[a,n]]=entries[0];t+="移除变化最大的 "+id+" 后，净变化 "+sign(diff-a)+" 次，剩余分母 "+(main.events-n)+" 次。"}
+ put("leave",t);
+ put("seeds","三个种子各自的覆盖增量为 "+v.seeds.map((x,i)=>sign(x-b.seeds[i])).join("、")+" 次。表中先平均分数再选段。");
+ put("alt",m==="swap"?"与等权换位对比，区间为 "+bounds(v.vs_uniform.ci)+"。":m==="linear"?"与同程计数对比，区间为 "+bounds(v.vs_count.ci)+"。":"每个时间块单独分配名额。");
+}
+if(data){
+ const v=data.validation;
+ put("internal","在 27 条内部验证记录上，等权到线性加权的连续覆盖从 "+v.equal.soft.toFixed(2)+" 升到 "+v.linear.soft.toFixed(2)+"，实际前十八段的覆盖却从 "+v.equal.hard+" 降至 "+v.linear.hard+" 次。");
+ for(const id of ["db","subset","budget","method"])el(id).onchange=render;
+ render();
+}else put("rule","请运行 python cost_demo.py 生成离线页。");
+</script>
+</html>

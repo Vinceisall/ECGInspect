@@ -1,0 +1,96 @@
+{
+  "seed": 7411,
+  "torch": "2.9.1+cpu",
+  "scale": 51.55855941772461,
+  "source": "ba5c4df2ee8a4c3324a7d8303fcb0536b1ec9393cb0589c46cd8417874cabff3",
+  "plan": "31fce7f219ee62b8ddf50d8671024206cd6603c87d920eac9f2707693eb8ccea",
+  "start": "60e224475c62dc2fa63733b274c23700eadba2d229e269e09f4f764ee3153884",
+  "uniform": [
+    {
+      "epoch": 1,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 741,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 740,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 740,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 747,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 747,
+      "oracle": 802
+    }
+  ],
+  "swap": [
+    {
+      "epoch": 1,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 756,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    }
+  ]
+}

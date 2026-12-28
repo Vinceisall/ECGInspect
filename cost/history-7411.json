@@ -1,0 +1,230 @@
+{
+  "seed": 7411,
+  "torch": "2.9.1+cpu",
+  "source": "c00bf0bd7a9bb3be8e79b9ed7f2a839cda7e0f048e250d2bb56c69d4c4e8b17e",
+  "plan": "5d9895be9277a59f993237f0e53067ee0d880869be07107df7a39da273c3010d",
+  "start": "60e224475c62dc2fa63733b274c23700eadba2d229e269e09f4f764ee3153884",
+  "baseline": {
+    "errors": 2273,
+    "hit": 740,
+    "oracle": 802
+  },
+  "weights": {
+    "equal": {
+      "peak": 1.0,
+      "dense_mass": 0.31081080436706543
+    },
+    "sqrt": {
+      "peak": 3.4512581825256348,
+      "dense_mass": 0.641674816608429
+    },
+    "linear": {
+      "peak": 6.73021125793457,
+      "dense_mass": 0.8458850383758545
+    },
+    "count": {
+      "peak": 1.0,
+      "dense_mass": 0.31081080436706543
+    }
+  },
+  "equal": [
+    {
+      "epoch": 1,
+      "updates": 14,
+      "clipped": 1,
+      "errors": 2273,
+      "hit": 751,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "updates": 14,
+      "clipped": 1,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "updates": 14,
+      "clipped": 1,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    }
+  ],
+  "sqrt": [
+    {
+      "epoch": 1,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 749,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 734,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 734,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 732,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 732,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 732,
+      "oracle": 802
+    }
+  ],
+  "linear": [
+    {
+      "epoch": 1,
+      "updates": 14,
+      "clipped": 1,
+      "errors": 2273,
+      "hit": 746,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 734,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 732,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 731,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 731,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 731,
+      "oracle": 802
+    }
+  ],
+  "count": [
+    {
+      "epoch": 1,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 749,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 753,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 755,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "updates": 14,
+      "clipped": 0,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    }
+  ]
+}

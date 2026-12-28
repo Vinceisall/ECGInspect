@@ -133,17 +133,21 @@ const multiMode=m=>isolated(m)||m==="multi"||m==="noise";
 const multiKeys=m=>isolated(m)?["isoView","isoError","isoNoise"]:["multiView","multi","noise"];
 const pairMode=m=>m==="both"||m==="jointBase";
 const rankModes=["rank_count","rank_pair","rank_soft","rank_pure","rank_previous","rank_ftcount","rank_ftpure"];
-const rankMode=m=>rankModes.includes(m);
-const rankBase=m=>({rank_count:"rank_pure",rank_previous:"rank_ftpure",rank_ftpure:"rank_previous",rank_ftcount:"rank_previous"}[m]||"rank_count");
-async function attachRanking(data){
-  if(data.hasRanking)return;
-  const d=await request("/api/records/"+data.id+"/rank-scores");
-  for(const k of rankModes){
+const costNames={"cost_equal":"等权排序","cost_sqrt":"平方根加权","cost_linear":"线性加权","cost_count":"同程计数","cost_base":"原强基线","cost_prior":"上轮纯排序","cost_uniform":"等权换位","cost_swap":"代价换位"};
+const costModes=Object.keys(costNames);
+const costMode=m=>costModes.includes(m);
+const rankMode=m=>rankModes.includes(m)||costMode(m);
+const rankBase=m=>costMode(m)?({cost_equal:"cost_linear",cost_swap:"cost_count",cost_uniform:"cost_count",cost_count:"cost_swap"}[m]||"cost_equal"):({rank_count:"rank_pure",rank_previous:"rank_ftpure",rank_ftpure:"rank_previous",rank_ftcount:"rank_previous"}[m]||"rank_count");
+async function attachRanking(data,method){
+  const cost=costMode(method),keys=cost?costModes:rankModes,cache=cost?"hasCost":"hasRanking";
+  if(data[cache])return;
+  const d=await request("/api/records/"+data.id+(cost?"/cost-scores":"/rank-scores"));
+  for(const k of keys){
     if(!Array.isArray(d[k])||d[k].length!==data.windows||!d[k].every(Number.isFinite))
-      throw Error("排序结果不完整，请打开 v0.15 工作台");
+      throw Error("排序结果不完整，请打开 v0.16 工作台");
   }
-  for(const row of data.segments)for(const k of rankModes)row[k]=d[k][row.index];
-  data.hasRanking=true;
+  for(const row of data.segments)for(const k of keys)row[k]=d[k][row.index];
+  data[cache]=true;
 }
 const waveMode=m=>pairMode(m)||multiMode(m)||deepMode(m)||m==="cnn"||m==="transfer"||m==="risk";
 function viewFor(s,m){
@@ -257,7 +261,7 @@ function renderDeep(s){
   }).join("　");
 }
 async function attachWave(data,method){
-  if(rankMode(method))return attachRanking(data);
+  if(rankMode(method))return attachRanking(data,method);
   if(!waveMode(method))return;
   if(pairMode(method))return attachPair(data);
   if(multiMode(method))return attachMulti(data,method);
@@ -368,7 +372,7 @@ function renderSingleQueue(){
     const baseline=new Set(byMethod(record,rankMode(sort)?rankBase(sort):pairMode(sort)?(sort==="both"?"jointBase":"both"):multiMode(sort)?multiKeys(sort)[noiseMode(sort)?1:2]:deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
-    $("queueComparison").textContent=rankMode(sort)?"相比"+({rank_count:"整条计数",rank_previous:"强计数基线",rank_pure:"仅排序",rank_ftpure:"纯排序微调"}[rankBase(sort)])+"，换入 "+added.size+" 段。分数只用于排序。"+(record.windows===180&&queue.length===18?"":"研究主预算为 180 段选 18 段。"):pairMode(sort)?"相比"+(sort==="both"?"普通联合":"配对与投影")+"，换入 "+added.size+" 段。":multiMode(sort)?"相比"+(noiseMode(sort)?"检测错误":"干扰定位")+"队列，换入 "+added.size+" 段。":deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+    $("queueComparison").textContent=rankMode(sort)?"相比"+({...costNames,rank_count:"整条计数",rank_previous:"强计数基线",rank_pure:"仅排序",rank_ftpure:"纯排序微调"}[rankBase(sort)])+"，换入 "+added.size+" 段。分数只用于排序。"+(record.windows===180&&queue.length===18?"":"研究主预算为 180 段选 18 段。"):pairMode(sort)?"相比"+(sort==="both"?"普通联合":"配对与投影")+"，换入 "+added.size+" 段。":multiMode(sort)?"相比"+(noiseMode(sort)?"检测错误":"干扰定位")+"队列，换入 "+added.size+" 段。":deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
       (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
   }
   $("queue").replaceChildren();
@@ -579,6 +583,11 @@ window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
 if(window.location.port){
   request("/api/health").then(info=>{
+    if(/^0\.(?:[0-9]|1[0-5])\./.test(info.version)){
+      $("costReplay").removeAttribute("href");
+      $("costReplay").textContent="代价敏感排序需打开 v0.16 地址";
+      for(const o of $("sort").options)if(costMode(o.value))o.disabled=true;
+    }
     if(/^0\.(?:[0-9]|1[0-4])\./.test(info.version)){
       $("rankReplay").removeAttribute("href");
       $("rankReplay").textContent="有限预算排序需打开 v0.15 地址";

@@ -41,6 +41,7 @@ async function app(search=""){
       if(url==="/api/records/1/isolated-scores")return result({
         rates:[1,2,1].map(n=>[Array.from({length:10},(_,i)=>i===3?n:0),Array(10).fill(0)]),
         prob:[[.12,.2,.2,.48],[.6,.2,.1,.1],[.7,.1,.1,.1]]});
+      if(url==="/api/records/1/cost-scores")return result({cost_equal:[3,0,1],cost_linear:[0,3,1],cost_sqrt:[1,0,3],cost_count:[3,2,0],cost_base:[0,3,2],cost_prior:[1,1,0],cost_uniform:[1,2,3],cost_swap:[1,0,3]});
       if(url==="/api/records/1/rank-scores")return result({rank_count:[3,1,0],rank_pair:[1,1,1],rank_soft:[0,3,1],rank_pure:[1,1,2],rank_previous:[0,1,2],rank_ftcount:[0,1,2],rank_ftpure:[0,2,1]});
       if(url==="/api/records/1/robust-scores"){
         const make=(v,k)=>({rates:v.map(n=>[Array.from({length:10},(_,i)=>i===k?n:0),Array(10).fill(0)])});
@@ -187,6 +188,20 @@ test("Isolated classifier uses the frozen count heatmap and independent cache",a
   }
   assert.doesNotMatch(ui.multiSummary.textContent,/冻结/);
   assert.equal(calls.filter(c=>c.url.endsWith("isolated-scores")).length,1);
+});
+test("Cost and previous ranking caches and queue comparisons stay separate",async()=>{
+  const {ui,read,calls}=await app();
+  await read("loadRecord(1)");
+  ui.budget.value="10%";
+  for(const [m,i] of [["cost_linear",1],["rank_count",0],["cost_swap",2],["cost_equal",0]]){
+    ui.sort.value=m;ui.sort.onchange();await flush();
+    assert.equal(ui.localMap.hidden,true);
+    assert.deepEqual([...read("queue")],[i]);
+    if(m==="cost_linear")assert.match(ui.queueComparison.textContent,/等权排序，换入 1/);
+    if(m==="cost_swap")assert.match(ui.queueComparison.textContent,/同程计数，换入 1/);
+  }
+  assert.equal(calls.filter(c=>c.url.endsWith("cost-scores")).length,1);
+  assert.equal(calls.filter(c=>c.url.endsWith("rank-scores")).length,1);
 });
 test("Hard top-k ranks use stable ties, the right control and no count heatmap",async()=>{
   const {ui,calls,read}=await app();

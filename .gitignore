@@ -15,6 +15,7 @@ ECGInspect-OOD.html
 ECGInspect-Multi.html
 ECGInspect-Robust.html
 ECGInspect-Ranking.html
+ECGInspect-Cost.html
 .mpl/
 *.log
 runtime/
