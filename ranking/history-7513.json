@@ -1,0 +1,153 @@
+{
+  "seed": 7513,
+  "torch": "2.9.1+cpu",
+  "source": "8744516a5901d0485d9ee09ca2513eecf46d15aeef05adfeb9e0e10d3f830e46",
+  "warm": [
+    {
+      "epoch": 1,
+      "errors": 2273,
+      "hit": 686,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "errors": 2273,
+      "hit": 683,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "errors": 2273,
+      "hit": 685,
+      "oracle": 802
+    }
+  ],
+  "count": [
+    {
+      "epoch": 4,
+      "errors": 2273,
+      "hit": 684,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "errors": 2273,
+      "hit": 690,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "errors": 2273,
+      "hit": 685,
+      "oracle": 802
+    },
+    {
+      "epoch": 7,
+      "errors": 2273,
+      "hit": 692,
+      "oracle": 802
+    },
+    {
+      "epoch": 8,
+      "errors": 2273,
+      "hit": 696,
+      "oracle": 802
+    }
+  ],
+  "pair": [
+    {
+      "epoch": 4,
+      "errors": 2273,
+      "hit": 684,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "errors": 2273,
+      "hit": 690,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "errors": 2273,
+      "hit": 690,
+      "oracle": 802
+    },
+    {
+      "epoch": 7,
+      "errors": 2273,
+      "hit": 692,
+      "oracle": 802
+    },
+    {
+      "epoch": 8,
+      "errors": 2273,
+      "hit": 688,
+      "oracle": 802
+    }
+  ],
+  "soft": [
+    {
+      "epoch": 4,
+      "errors": 2273,
+      "hit": 684,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "errors": 2273,
+      "hit": 690,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "errors": 2273,
+      "hit": 692,
+      "oracle": 802
+    },
+    {
+      "epoch": 7,
+      "errors": 2273,
+      "hit": 696,
+      "oracle": 802
+    },
+    {
+      "epoch": 8,
+      "errors": 2273,
+      "hit": 692,
+      "oracle": 802
+    }
+  ],
+  "pure": [
+    {
+      "epoch": 4,
+      "errors": 2273,
+      "hit": 708,
+      "oracle": 802
+    },
+    {
+      "epoch": 5,
+      "errors": 2273,
+      "hit": 720,
+      "oracle": 802
+    },
+    {
+      "epoch": 6,
+      "errors": 2273,
+      "hit": 721,
+      "oracle": 802
+    },
+    {
+      "epoch": 7,
+      "errors": 2273,
+      "hit": 721,
+      "oracle": 802
+    },
+    {
+      "epoch": 8,
+      "errors": 2273,
+      "hit": 726,
+      "oracle": 802
+    }
+  ]
+}

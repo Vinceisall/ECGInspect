@@ -41,6 +41,7 @@ async function app(search=""){
       if(url==="/api/records/1/isolated-scores")return result({
         rates:[1,2,1].map(n=>[Array.from({length:10},(_,i)=>i===3?n:0),Array(10).fill(0)]),
         prob:[[.12,.2,.2,.48],[.6,.2,.1,.1],[.7,.1,.1,.1]]});
+      if(url==="/api/records/1/rank-scores")return result({rank_count:[3,1,0],rank_pair:[1,1,1],rank_soft:[0,3,1],rank_pure:[1,1,2],rank_previous:[0,1,2],rank_ftcount:[0,1,2],rank_ftpure:[0,2,1]});
       if(url==="/api/records/1/robust-scores"){
         const make=(v,k)=>({rates:v.map(n=>[Array.from({length:10},(_,i)=>i===k?n:0),Array(10).fill(0)])});
         return result({both:make([1,3,2],8),joint:make([3,1,2],2)});
@@ -60,7 +61,7 @@ async function app(search=""){
       if(url==="/api/records/2")return result({...data,id:2,name:"r2",states:{}});
       if(url.endsWith("/export"))return result({...data,changes:[change,{...change,index:1},latest]});
       if(options.method==="PUT")return result({...JSON.parse(options.body),revision:3});
-      if(/\/windows\/[01]$/.test(url))return new Response(new ArrayBuffer(14400),{headers:{"Content-Type":"application/octet-stream"}});
+      if(/\/windows\/[012]$/.test(url))return new Response(new ArrayBuffer(14400),{headers:{"Content-Type":"application/octet-stream"}});
       throw Error(url);
     }
   });
@@ -186,6 +187,19 @@ test("Isolated classifier uses the frozen count heatmap and independent cache",a
   }
   assert.doesNotMatch(ui.multiSummary.textContent,/冻结/);
   assert.equal(calls.filter(c=>c.url.endsWith("isolated-scores")).length,1);
+});
+test("Hard top-k ranks use stable ties, the right control and no count heatmap",async()=>{
+  const {ui,calls,read}=await app();
+  await read("loadRecord(1)");
+  ui.budget.value="10%";
+  for(const [m,i] of [["rank_pair",0],["rank_pure",2],["rank_ftpure",1]]){
+    ui.sort.value=m;ui.sort.onchange();await flush();
+    assert.deepEqual([...read("queue")],[i]);
+    assert.equal(ui.localMap.hidden,true);
+    assert.equal(ui.modelLabel.textContent,"复核优先分");
+  }
+  assert.match(ui.queueComparison.textContent,/强计数基线，换入 1 段/);
+  assert.equal(calls.filter(c=>c.url.endsWith("rank-scores")).length,1);
 });
 test("Paired and ordinary models compare ranks and heatmaps without sharing the previous panel",async()=>{
   const {ui,calls,read}=await app();

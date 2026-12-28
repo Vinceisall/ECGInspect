@@ -30,8 +30,11 @@ from prepare import ROOT, DATA, STEP, DIGEST, DEMO_IDS
 from scheduling import InvalidPlan, present
 from storage import Conflict, Library, Missing
 
+from rank_live import explain as rank_scores
+from rank_demo import build as rank_page
+
 PORT = 8765
-VERSION = "0.14.0"
+VERSION = "0.15.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -95,6 +98,15 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/ranking")
+    def rank_replay():
+        return HTMLResponse(rank_page())
+
+    @api.get("/api/records/{rid}/rank-scores")
+    def rank_record(rid:RecordId):
+        with guard:
+            return rank_scores(*model_input(rid))
 
     @api.get("/robust")
     def robust_replay():

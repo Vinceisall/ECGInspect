@@ -1,0 +1,63 @@
+{
+  "seed": 7413,
+  "torch": "2.9.1+cpu",
+  "source": "277d66a33328d9f8a15d2a6685781f1d3276dd513e4b1a1fe78cf369aae3bc9d",
+  "start": "f4a8590d0675c78630da74060a422975619816ae722469a94aaf7a93bd086237",
+  "baseline": {
+    "errors": 2273,
+    "hit": 749,
+    "oracle": 802
+  },
+  "ftcount": [
+    {
+      "epoch": 1,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "errors": 2273,
+      "hit": 750,
+      "oracle": 802
+    }
+  ],
+  "ftpure": [
+    {
+      "epoch": 1,
+      "errors": 2273,
+      "hit": 744,
+      "oracle": 802
+    },
+    {
+      "epoch": 2,
+      "errors": 2273,
+      "hit": 733,
+      "oracle": 802
+    },
+    {
+      "epoch": 3,
+      "errors": 2273,
+      "hit": 735,
+      "oracle": 802
+    },
+    {
+      "epoch": 4,
+      "errors": 2273,
+      "hit": 735,
+      "oracle": 802
+    }
+  ]
+}

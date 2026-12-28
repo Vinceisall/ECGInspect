@@ -132,6 +132,19 @@ const noiseMode=m=>m==="noise"||m==="isoNoise";
 const multiMode=m=>isolated(m)||m==="multi"||m==="noise";
 const multiKeys=m=>isolated(m)?["isoView","isoError","isoNoise"]:["multiView","multi","noise"];
 const pairMode=m=>m==="both"||m==="jointBase";
+const rankModes=["rank_count","rank_pair","rank_soft","rank_pure","rank_previous","rank_ftcount","rank_ftpure"];
+const rankMode=m=>rankModes.includes(m);
+const rankBase=m=>({rank_count:"rank_pure",rank_previous:"rank_ftpure",rank_ftpure:"rank_previous",rank_ftcount:"rank_previous"}[m]||"rank_count");
+async function attachRanking(data){
+  if(data.hasRanking)return;
+  const d=await request("/api/records/"+data.id+"/rank-scores");
+  for(const k of rankModes){
+    if(!Array.isArray(d[k])||d[k].length!==data.windows||!d[k].every(Number.isFinite))
+      throw Error("排序结果不完整，请打开 v0.15 工作台");
+  }
+  for(const row of data.segments)for(const k of rankModes)row[k]=d[k][row.index];
+  data.hasRanking=true;
+}
 const waveMode=m=>pairMode(m)||multiMode(m)||deepMode(m)||m==="cnn"||m==="transfer"||m==="risk";
 function viewFor(s,m){
   if(pairMode(m))return s.paired[m];
@@ -244,6 +257,7 @@ function renderDeep(s){
   }).join("　");
 }
 async function attachWave(data,method){
+  if(rankMode(method))return attachRanking(data);
   if(!waveMode(method))return;
   if(pairMode(method))return attachPair(data);
   if(multiMode(method))return attachMulti(data,method);
@@ -342,7 +356,7 @@ function renderSingleQueue(){
   const completed=queue.filter(i=>state(i)?.done).length;
   $("progress").max=Math.max(1,queue.length);$("progress").value=completed;
   $("count").textContent=completed+" / "+queue.length+" 段";
-  $("col").textContent=ratioMode(sort)?"分歧比例":{isoNoise:"干扰分数",isoError:"预计错误",both:"预计错误",jointBase:"对照计数",multi:"预计错误",noise:"干扰分数",score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
+  $("col").textContent=rankMode(sort)?"优先分":ratioMode(sort)?"分歧比例":{isoNoise:"干扰分数",isoError:"预计错误",both:"预计错误",jointBase:"对照计数",multi:"预计错误",noise:"干扰分数",score:"模型分数",cnn:"卷积分数",center:"交叉均值",average:"五网均值",deep:"网络分歧",distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",transfer:"自适应分数",risk:"校正分数",rr_ms:"偏差 ms",time:"序号",diff:"分歧次数"}[sort];
   const added=new Set();
   if(oodMode(sort)){
     const d=record.ensemble,low=d.low.filter(Boolean).length;
@@ -350,11 +364,11 @@ function renderSingleQueue(){
     $("queueComparison").hidden=false;
     $("queueComparison").textContent=lowMode(sort)&&!low?"没有一致低分候选，当前仅浏览波形。":
       "全记录 "+low+" 段一致低分。本队列 "+flags+" 段超出距离提示线。"+(lowMode(sort)?"候选不足不补位。":"");
-  }else if(sort==="score"||waveMode(sort)||ratioMode(sort)){
-    const baseline=new Set(byMethod(record,pairMode(sort)?(sort==="both"?"jointBase":"both"):multiMode(sort)?multiKeys(sort)[noiseMode(sort)?1:2]:deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
+  }else if(sort==="score"||rankMode(sort)||waveMode(sort)||ratioMode(sort)){
+    const baseline=new Set(byMethod(record,rankMode(sort)?rankBase(sort):pairMode(sort)?(sort==="both"?"jointBase":"both"):multiMode(sort)?multiKeys(sort)[noiseMode(sort)?1:2]:deepMode(sort)?(sort==="deep"?"center":"deep"):["transfer","risk"].includes(sort)?"cnn":"ratio").slice(0,queue.length));
     queue.forEach(i=>{if(!baseline.has(i))added.add(i)});
     $("queueComparison").hidden=false;
-    $("queueComparison").textContent=pairMode(sort)?"相比"+(sort==="both"?"普通联合":"配对与投影")+"，换入 "+added.size+" 段。":multiMode(sort)?"相比"+(noiseMode(sort)?"检测错误":"干扰定位")+"队列，换入 "+added.size+" 段。":deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
+    $("queueComparison").textContent=rankMode(sort)?"相比"+({rank_count:"整条计数",rank_previous:"强计数基线",rank_pure:"仅排序",rank_ftpure:"纯排序微调"}[rankBase(sort)])+"，换入 "+added.size+" 段。分数只用于排序。"+(record.windows===180&&queue.length===18?"":"研究主预算为 180 段选 18 段。"):pairMode(sort)?"相比"+(sort==="both"?"普通联合":"配对与投影")+"，换入 "+added.size+" 段。":multiMode(sort)?"相比"+(noiseMode(sort)?"检测错误":"干扰定位")+"队列，换入 "+added.size+" 段。":deepMode(sort)?"相比"+(sort==="deep"?"校正计数":"网络分歧")+"，换入 "+added.size+" 段。":["transfer","risk"].includes(sort)?"相比原始卷积排序，换入 "+added.size+" 段。":sort==="ratio"?"未匹配标记数除以两算法标记总数。同分时按时间先后。":
       (sort==="hybrid"?"比例相同时模型分数高的优先。":"")+"相比按分歧比例排序（同分按时间），换入 "+added.size+" 段。";
   }
   $("queue").replaceChildren();
@@ -362,7 +376,7 @@ function renderSingleQueue(){
     const b=btn("",()=>navigate(i)), v=value(record.segments[i],sort);
     b.className="entry";b.toggleAttribute("aria-current",i===index);
     b.append(text("b",clock(i*10)),text("em",(added.has(i)?"换入 ":"")+(state(i)?.done?"已确认":state(i)?"草稿":"")),
-      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":(sort==="score"||waveMode(sort))?v.toFixed(3):sort==="time"?i+1:v));
+      text("span",ratioMode(sort)?(100*v).toFixed(1)+"%":(sort==="score"||rankMode(sort)||waveMode(sort))?v.toFixed(3):sort==="time"?i+1:v));
     $("queue").append(b);
   });
   scrollToCurrent();
@@ -395,7 +409,7 @@ function renderSignal(s){
   $("rank").textContent=!task&&lowMode(sort)&&!record.ensemble.low[index]?"非一致低分候选 · 队列外":(task?"本记录内排名 ":"第 ")+(order.indexOf(index)+1)+" / "+record.windows+" 位　·　"+(queue.includes(index)?"队列内":"队列外");
   $("time").textContent=clock(index*10)+" – "+clock(index*10+10);
   $("prev").disabled=!index;$("next").disabled=index===record.windows-1;
-  const cnn=!task&&waveMode(sort),key=cnn?sort:"score";
+  const cnn=!task&&waveMode(sort),ranking=!task&&rankMode(sort),key=(cnn||ranking)?sort:"score";
   const deep=cnn&&deepMode(sort),multi=cnn&&multiMode(sort),pair=cnn&&pairMode(sort),view=cnn?viewFor(s,sort):s;
   $("pairPanel").hidden=!pair;
   if(pair)renderPair(s);
@@ -403,7 +417,7 @@ function renderSignal(s){
   if(multi)renderMulti(s);
   $("deepPanel").hidden=!deep;
   if(deep)renderDeep(s);
-  $("modelLabel").textContent=pair?"预计检测错误数":multi?(noiseMode(sort)?"干扰分数":"多任务预计错误数"):deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
+  $("modelLabel").textContent=ranking?"复核优先分":pair?"预计检测错误数":multi?(noiseMode(sort)?"干扰分数":"多任务预计错误数"):deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+view.peak)+" – "+clock(index*10+view.peak+1);
@@ -565,6 +579,11 @@ window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
 if(window.location.port){
   request("/api/health").then(info=>{
+    if(/^0\.(?:[0-9]|1[0-4])\./.test(info.version)){
+      $("rankReplay").removeAttribute("href");
+      $("rankReplay").textContent="有限预算排序需打开 v0.15 地址";
+      for(const o of $("sort").options)if(rankMode(o.value))o.disabled=true;
+    }
     if(/^0\.(?:[0-9]|1[0-3])\./.test(info.version)){
       $("robustReplay").removeAttribute("href");
       $("robustReplay").textContent="鲁棒性实验需打开 v0.14 地址";

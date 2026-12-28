@@ -14,6 +14,7 @@ ECGInspect-Deep.html
 ECGInspect-OOD.html
 ECGInspect-Multi.html
 ECGInspect-Robust.html
+ECGInspect-Ranking.html
 .mpl/
 *.log
 runtime/

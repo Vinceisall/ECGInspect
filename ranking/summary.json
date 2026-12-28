@@ -1,0 +1,1633 @@
+{
+  "utc": "2026-12-28T06:35:33+00:00",
+  "lock": "6ba042b6e3b70a79d2fa8c824bc46da958dfad0587a0949235f23fb1f06ac1ac",
+  "table": "986f7c974506807ea9b0237cdcd04843bc78bc9d6687c4232c5508e1f9a8677b",
+  "results": {
+    "all": {
+      "9": {
+        "events": 3241,
+        "valid": 30587,
+        "affected": 1075,
+        "oracle": 1412,
+        "records": 170,
+        "slots": 1530,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 8,
+            "fn": 582,
+            "hits": 1181,
+            "regret": 231,
+            "seeds": [
+              1175,
+              1188,
+              1190
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 18,
+            "left": 13,
+            "swaps": 56,
+            "invalid": 8,
+            "fn": 591,
+            "hits": 1186,
+            "regret": 226,
+            "seeds": [
+              1181,
+              1189,
+              1190
+            ],
+            "paired": {
+              "delta": 0.0015427337241592102,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 2,
+              "negative": 1,
+              "ci": [
+                -0.0007413657113582321,
+                0.004985833949248582
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0003450655624568668,
+                0.0022182786157941437
+              ]
+            }
+          },
+          "soft": {
+            "entered": 21,
+            "left": 14,
+            "swaps": 85,
+            "invalid": 8,
+            "fn": 592,
+            "hits": 1188,
+            "regret": 224,
+            "seeds": [
+              1182,
+              1188,
+              1189
+            ],
+            "paired": {
+              "delta": 0.0021598272138228943,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 4,
+              "negative": 1,
+              "ci": [
+                -0.00026002225293492073,
+                0.006029696254929565
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0010351966873706005,
+                0.003105590062111801
+              ]
+            }
+          },
+          "pure": {
+            "entered": 238,
+            "left": 172,
+            "swaps": 438,
+            "invalid": 10,
+            "fn": 636,
+            "hits": 1247,
+            "regret": 165,
+            "seeds": [
+              1260,
+              1251,
+              1244
+            ],
+            "paired": {
+              "delta": 0.020364085158901573,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 22,
+              "negative": 6,
+              "ci": [
+                0.005293018935770949,
+                0.03238350822423083
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.012422360248447204,
+                0.022429261559696344
+              ]
+            }
+          },
+          "previous": {
+            "entered": 322,
+            "left": 187,
+            "swaps": 778,
+            "invalid": 11,
+            "fn": 666,
+            "hits": 1316,
+            "regret": 96,
+            "paired": {
+              "delta": 0.04165381055229867,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 45,
+              "negative": 4,
+              "ci": [
+                0.027164643207291287,
+                0.0638762700883953
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.03944099378881988,
+                0.04623878536922015
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 308,
+            "left": 390,
+            "swaps": 1121,
+            "invalid": 6,
+            "fn": 638,
+            "hits": 1099,
+            "regret": 313,
+            "paired": {
+              "delta": -0.025300833076211046,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 25,
+              "negative": 33,
+              "ci": [
+                -0.07533541570969224,
+                0.006828724504501432
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.05146406388642413,
+                -0.01859364435429344
+              ]
+            }
+          }
+        }
+      },
+      "18": {
+        "events": 3241,
+        "valid": 30587,
+        "affected": 1075,
+        "oracle": 1958,
+        "records": 170,
+        "slots": 3060,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 10,
+            "fn": 843,
+            "hits": 1692,
+            "regret": 266,
+            "seeds": [
+              1691,
+              1674,
+              1682
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 4,
+            "left": 16,
+            "swaps": 90,
+            "invalid": 9,
+            "fn": 839,
+            "hits": 1680,
+            "regret": 278,
+            "seeds": [
+              1689,
+              1672,
+              1682
+            ],
+            "paired": {
+              "delta": -0.0037025609379821045,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 0,
+              "negative": 4,
+              "ci": [
+                -0.01112007240635928,
+                -0.0003160332140297225
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.005323868677905945,
+                -0.001610305958132045
+              ]
+            }
+          },
+          "soft": {
+            "entered": 6,
+            "left": 9,
+            "swaps": 120,
+            "invalid": 9,
+            "fn": 844,
+            "hits": 1689,
+            "regret": 269,
+            "seeds": [
+              1693,
+              1671,
+              1686
+            ],
+            "paired": {
+              "delta": -0.0009256402344955261,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 1,
+              "negative": 3,
+              "ci": [
+                -0.003474002915560872,
+                0.000501014566746331
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.0013309671694764862,
+                -0.00031575623618566466
+              ]
+            }
+          },
+          "pure": {
+            "entered": 322,
+            "left": 246,
+            "swaps": 787,
+            "invalid": 11,
+            "fn": 910,
+            "hits": 1768,
+            "regret": 190,
+            "seeds": [
+              1769,
+              1758,
+              1765
+            ],
+            "paired": {
+              "delta": 0.023449552607219995,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 17,
+              "negative": 8,
+              "ci": [
+                -0.0006474667804500598,
+                0.043765795500027564
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.005767524401064774,
+                0.026570048309178744
+              ]
+            }
+          },
+          "previous": {
+            "entered": 446,
+            "left": 295,
+            "swaps": 1455,
+            "invalid": 12,
+            "fn": 941,
+            "hits": 1843,
+            "regret": 115,
+            "paired": {
+              "delta": 0.04659055846960815,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 37,
+              "negative": 5,
+              "ci": [
+                0.02168715133754247,
+                0.06724117794930996
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.034161490683229816,
+                0.05079155672823219
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 382,
+            "left": 477,
+            "swaps": 2237,
+            "invalid": 7,
+            "fn": 897,
+            "hits": 1597,
+            "regret": 361,
+            "paired": {
+              "delta": -0.029311940759024994,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 18,
+              "negative": 33,
+              "ci": [
+                -0.08672220232834547,
+                0.00826008327453197
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.0616681455190772,
+                -0.017917511832319134
+              ]
+            }
+          }
+        }
+      },
+      "36": {
+        "events": 3241,
+        "valid": 30587,
+        "affected": 1075,
+        "oracle": 2597,
+        "records": 170,
+        "slots": 6120,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 12,
+            "fn": 1233,
+            "hits": 2332,
+            "regret": 265,
+            "seeds": [
+              2324,
+              2329,
+              2347
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 4,
+            "left": 3,
+            "swaps": 165,
+            "invalid": 12,
+            "fn": 1233,
+            "hits": 2333,
+            "regret": 264,
+            "seeds": [
+              2321,
+              2334,
+              2348
+            ],
+            "paired": {
+              "delta": 0.000308546744831842,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 2,
+              "negative": 1,
+              "ci": [
+                -0.0008733719841047272,
+                0.0017131724288208523
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0006220839813374805
+              ]
+            }
+          },
+          "soft": {
+            "entered": 6,
+            "left": 8,
+            "swaps": 246,
+            "invalid": 12,
+            "fn": 1230,
+            "hits": 2330,
+            "regret": 267,
+            "seeds": [
+              2323,
+              2335,
+              2347
+            ],
+            "paired": {
+              "delta": -0.000617093489663684,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 2,
+              "negative": 3,
+              "ci": [
+                -0.0028076743097800653,
+                0.001147299001536013
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.000966183574879227,
+                0.0
+              ]
+            }
+          },
+          "pure": {
+            "entered": 488,
+            "left": 367,
+            "swaps": 1401,
+            "invalid": 12,
+            "fn": 1338,
+            "hits": 2453,
+            "regret": 144,
+            "seeds": [
+              2434,
+              2442,
+              2445
+            ],
+            "paired": {
+              "delta": 0.037334156124652886,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 18,
+              "negative": 6,
+              "ci": [
+                0.0013461709607084063,
+                0.06716378674235365
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.01020408163265306,
+                0.04071773636991028
+              ]
+            }
+          },
+          "previous": {
+            "entered": 531,
+            "left": 348,
+            "swaps": 2588,
+            "invalid": 13,
+            "fn": 1355,
+            "hits": 2515,
+            "regret": 82,
+            "paired": {
+              "delta": 0.05646405430422709,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 36,
+              "negative": 1,
+              "ci": [
+                0.02520183502414487,
+                0.08229559940674332
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.038154392191659274,
+                0.06245686680469289
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 317,
+            "left": 428,
+            "swaps": 4158,
+            "invalid": 8,
+            "fn": 1241,
+            "hits": 2221,
+            "regret": 376,
+            "paired": {
+              "delta": -0.03424868867633447,
+              "groups": 159,
+              "contributing": 102,
+              "positive": 13,
+              "negative": 37,
+              "ci": [
+                -0.08614756496536431,
+                0.0003036183482463857
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.06566104702750665,
+                -0.028397565922920892
+              ]
+            }
+          }
+        }
+      }
+    },
+    "edb": {
+      "9": {
+        "events": 2465,
+        "valid": 16187,
+        "affected": 776,
+        "oracle": 1025,
+        "records": 90,
+        "slots": 810,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 8,
+            "fn": 377,
+            "hits": 835,
+            "regret": 190,
+            "seeds": [
+              831,
+              841,
+              842
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 4,
+            "left": 3,
+            "swaps": 26,
+            "invalid": 8,
+            "fn": 378,
+            "hits": 836,
+            "regret": 189,
+            "seeds": [
+              835,
+              841,
+              841
+            ],
+            "paired": {
+              "delta": 0.00040567951318458417,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 1,
+              "negative": 1,
+              "ci": [
+                -0.0014610274069733527,
+                0.0035243586421352664
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.00040617384240454913,
+                0.0008179959100204499
+              ]
+            }
+          },
+          "soft": {
+            "entered": 4,
+            "left": 2,
+            "swaps": 35,
+            "invalid": 8,
+            "fn": 378,
+            "hits": 837,
+            "regret": 188,
+            "seeds": [
+              835,
+              840,
+              840
+            ],
+            "paired": {
+              "delta": 0.0008113590263691683,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 2,
+              "negative": 1,
+              "ci": [
+                -0.0010293625938420673,
+                0.004574055387551218
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0013531799729364006
+              ]
+            }
+          },
+          "pure": {
+            "entered": 216,
+            "left": 156,
+            "swaps": 239,
+            "invalid": 10,
+            "fn": 427,
+            "hits": 895,
+            "regret": 130,
+            "seeds": [
+              902,
+              896,
+              896
+            ],
+            "paired": {
+              "delta": 0.02434077079107505,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 15,
+              "negative": 4,
+              "ci": [
+                0.004669721471256995,
+                0.03786913524657053
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.014884979702300407,
+                0.027039413382218148
+              ]
+            }
+          },
+          "previous": {
+            "entered": 283,
+            "left": 164,
+            "swaps": 413,
+            "invalid": 11,
+            "fn": 449,
+            "hits": 954,
+            "regret": 71,
+            "paired": {
+              "delta": 0.04827586206896552,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 34,
+              "negative": 3,
+              "ci": [
+                0.03204504910014933,
+                0.08200758201005795
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.04541734860883797,
+                0.05230496453900709
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 260,
+            "left": 312,
+            "swaps": 580,
+            "invalid": 6,
+            "fn": 422,
+            "hits": 783,
+            "regret": 242,
+            "paired": {
+              "delta": -0.021095334685598377,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 20,
+              "negative": 21,
+              "ci": [
+                -0.08733314690828207,
+                0.016061713141411527
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.058186738836265225,
+                -0.011457378551787351
+              ]
+            }
+          }
+        }
+      },
+      "18": {
+        "events": 2465,
+        "valid": 16187,
+        "affected": 776,
+        "oracle": 1425,
+        "records": 90,
+        "slots": 1620,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 10,
+            "fn": 564,
+            "hits": 1205,
+            "regret": 220,
+            "seeds": [
+              1197,
+              1184,
+              1194
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 1,
+            "left": 13,
+            "swaps": 47,
+            "invalid": 9,
+            "fn": 560,
+            "hits": 1193,
+            "regret": 232,
+            "seeds": [
+              1193,
+              1183,
+              1193
+            ],
+            "paired": {
+              "delta": -0.00486815415821501,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 0,
+              "negative": 4,
+              "ci": [
+                -0.01621630051761056,
+                -0.0004121926656715892
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.008119079837618403,
+                -0.0021468441391155
+              ]
+            }
+          },
+          "soft": {
+            "entered": 2,
+            "left": 5,
+            "swaps": 60,
+            "invalid": 9,
+            "fn": 565,
+            "hits": 1202,
+            "regret": 223,
+            "seeds": [
+              1198,
+              1182,
+              1195
+            ],
+            "paired": {
+              "delta": -0.0012170385395537525,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 1,
+              "negative": 3,
+              "ci": [
+                -0.005170675391363263,
+                0.0007299670545015719
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.0020297699594046007,
+                -0.0004182350480970305
+              ]
+            }
+          },
+          "pure": {
+            "entered": 297,
+            "left": 224,
+            "swaps": 433,
+            "invalid": 11,
+            "fn": 630,
+            "hits": 1278,
+            "regret": 147,
+            "seeds": [
+              1279,
+              1271,
+              1282
+            ],
+            "paired": {
+              "delta": 0.029614604462474645,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 14,
+              "negative": 6,
+              "ci": [
+                -0.0016640672674475983,
+                0.050128641389881774
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.006765899864682003,
+                0.033455545371219066
+              ]
+            }
+          },
+          "previous": {
+            "entered": 396,
+            "left": 265,
+            "swaps": 779,
+            "invalid": 12,
+            "fn": 651,
+            "hits": 1336,
+            "regret": 89,
+            "paired": {
+              "delta": 0.05314401622718053,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 31,
+              "negative": 3,
+              "ci": [
+                0.021159213255929676,
+                0.07807313411622577
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.03856562922868741,
+                0.05957836846929423
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 322,
+            "left": 381,
+            "swaps": 1141,
+            "invalid": 7,
+            "fn": 611,
+            "hits": 1146,
+            "regret": 279,
+            "paired": {
+              "delta": -0.023935091277890466,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 16,
+              "negative": 23,
+              "ci": [
+                -0.0987526428849082,
+                0.018241878151299126
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.06968876860622462,
+                -0.007791017415215398
+              ]
+            }
+          }
+        }
+      },
+      "36": {
+        "events": 2465,
+        "valid": 16187,
+        "affected": 776,
+        "oracle": 1900,
+        "records": 90,
+        "slots": 3240,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 12,
+            "fn": 866,
+            "hits": 1674,
+            "regret": 226,
+            "seeds": [
+              1665,
+              1669,
+              1684
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 3,
+            "left": 3,
+            "swaps": 84,
+            "invalid": 12,
+            "fn": 865,
+            "hits": 1674,
+            "regret": 226,
+            "seeds": [
+              1662,
+              1671,
+              1685
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 1,
+              "negative": 1,
+              "ci": [
+                -0.0017301038062283738,
+                0.0014174595754733574
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.00042936882782310007,
+                0.0004100041000410004
+              ]
+            }
+          },
+          "soft": {
+            "entered": 5,
+            "left": 8,
+            "swaps": 123,
+            "invalid": 12,
+            "fn": 862,
+            "hits": 1671,
+            "regret": 229,
+            "seeds": [
+              1664,
+              1674,
+              1684
+            ],
+            "paired": {
+              "delta": -0.0012170385395537525,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 1,
+              "negative": 3,
+              "ci": [
+                -0.004481855522478049,
+                0.0008006726150768243
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.0020297699594046007,
+                -0.00045829514207149406
+              ]
+            }
+          },
+          "pure": {
+            "entered": 471,
+            "left": 347,
+            "swaps": 743,
+            "invalid": 12,
+            "fn": 967,
+            "hits": 1798,
+            "regret": 102,
+            "seeds": [
+              1792,
+              1785,
+              1791
+            ],
+            "paired": {
+              "delta": 0.05030425963488844,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 15,
+              "negative": 3,
+              "ci": [
+                0.00703218411249123,
+                0.07874780185026864
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.017591339648173207,
+                0.056370302474793764
+              ]
+            }
+          },
+          "previous": {
+            "entered": 509,
+            "left": 334,
+            "swaps": 1359,
+            "invalid": 13,
+            "fn": 983,
+            "hits": 1849,
+            "regret": 51,
+            "paired": {
+              "delta": 0.07099391480730223,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 32,
+              "negative": 0,
+              "ci": [
+                0.033853168676735795,
+                0.09843113581084464
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.05277401894451962,
+                0.0775709219858156
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 293,
+            "left": 356,
+            "swaps": 2096,
+            "invalid": 8,
+            "fn": 883,
+            "hits": 1611,
+            "regret": 289,
+            "paired": {
+              "delta": -0.025557809330628803,
+              "groups": 79,
+              "contributing": 63,
+              "positive": 12,
+              "negative": 25,
+              "ci": [
+                -0.09134658279800142,
+                0.011345747473124458
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.06765899864682003,
+                -0.016498625114573784
+              ]
+            }
+          }
+        }
+      }
+    },
+    "st": {
+      "9": {
+        "events": 776,
+        "valid": 14400,
+        "affected": 299,
+        "oracle": 387,
+        "records": 80,
+        "slots": 720,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 0,
+            "fn": 205,
+            "hits": 346,
+            "regret": 41,
+            "seeds": [
+              344,
+              347,
+              348
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 14,
+            "left": 10,
+            "swaps": 30,
+            "invalid": 0,
+            "fn": 213,
+            "hits": 350,
+            "regret": 37,
+            "seeds": [
+              346,
+              348,
+              349
+            ],
+            "paired": {
+              "delta": 0.005154639175257732,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 1,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.00931104116128277
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.006493506493506494
+              ]
+            }
+          },
+          "soft": {
+            "entered": 17,
+            "left": 12,
+            "swaps": 50,
+            "invalid": 0,
+            "fn": 214,
+            "hits": 351,
+            "regret": 36,
+            "seeds": [
+              347,
+              348,
+              349
+            ],
+            "paired": {
+              "delta": 0.006443298969072165,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 2,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.011278195488721804
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0023094688221709007,
+                0.008116883116883116
+              ]
+            }
+          },
+          "pure": {
+            "entered": 22,
+            "left": 16,
+            "swaps": 199,
+            "invalid": 0,
+            "fn": 209,
+            "hits": 352,
+            "regret": 35,
+            "seeds": [
+              358,
+              355,
+              348
+            ],
+            "paired": {
+              "delta": 0.007731958762886598,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 7,
+              "negative": 2,
+              "ci": [
+                0.0,
+                0.02960665700267616
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.00516795865633075,
+                0.011547344110854504
+              ]
+            }
+          },
+          "previous": {
+            "entered": 39,
+            "left": 23,
+            "swaps": 365,
+            "invalid": 0,
+            "fn": 217,
+            "hits": 362,
+            "regret": 25,
+            "paired": {
+              "delta": 0.020618556701030927,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 11,
+              "negative": 1,
+              "ci": [
+                0.008096829091273119,
+                0.061730129005409876
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.016282225237449117,
+                0.03464203233256351
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 48,
+            "left": 78,
+            "swaps": 541,
+            "invalid": 0,
+            "fn": 216,
+            "hits": 316,
+            "regret": 71,
+            "paired": {
+              "delta": -0.03865979381443299,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 5,
+              "negative": 12,
+              "ci": [
+                -0.1120137827858416,
+                -0.015125367220058765
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.05542725173210162,
+                -0.025780189959294438
+              ]
+            }
+          }
+        }
+      },
+      "18": {
+        "events": 776,
+        "valid": 14400,
+        "affected": 299,
+        "oracle": 533,
+        "records": 80,
+        "slots": 1440,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 0,
+            "fn": 279,
+            "hits": 487,
+            "regret": 46,
+            "seeds": [
+              494,
+              490,
+              488
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 3,
+            "left": 3,
+            "swaps": 43,
+            "invalid": 0,
+            "fn": 279,
+            "hits": 487,
+            "regret": 46,
+            "seeds": [
+              496,
+              489,
+              489
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "soft": {
+            "entered": 4,
+            "left": 4,
+            "swaps": 60,
+            "invalid": 0,
+            "fn": 279,
+            "hits": 487,
+            "regret": 46,
+            "seeds": [
+              495,
+              489,
+              491
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pure": {
+            "entered": 25,
+            "left": 22,
+            "swaps": 354,
+            "invalid": 0,
+            "fn": 280,
+            "hits": 490,
+            "regret": 43,
+            "seeds": [
+              490,
+              487,
+              483
+            ],
+            "paired": {
+              "delta": 0.003865979381443299,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 3,
+              "negative": 2,
+              "ci": [
+                -0.007561794695537607,
+                0.028103793192259075
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.009237875288683603
+              ]
+            }
+          },
+          "previous": {
+            "entered": 50,
+            "left": 30,
+            "swaps": 676,
+            "invalid": 0,
+            "fn": 290,
+            "hits": 507,
+            "regret": 26,
+            "paired": {
+              "delta": 0.02577319587628866,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 6,
+              "negative": 2,
+              "ci": [
+                0.0,
+                0.0547945205479452
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.017857142857142856,
+                0.03695150115473441
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 60,
+            "left": 96,
+            "swaps": 1096,
+            "invalid": 0,
+            "fn": 286,
+            "hits": 451,
+            "regret": 82,
+            "paired": {
+              "delta": -0.04639175257731959,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 2,
+              "negative": 10,
+              "ci": [
+                -0.13158188439849622,
+                -0.019971350649535605
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.06928406466512702,
+                -0.031207598371777476
+              ]
+            }
+          }
+        }
+      },
+      "36": {
+        "events": 776,
+        "valid": 14400,
+        "affected": 299,
+        "oracle": 697,
+        "records": 80,
+        "slots": 2880,
+        "methods": {
+          "count": {
+            "entered": 0,
+            "left": 0,
+            "swaps": 0,
+            "invalid": 0,
+            "fn": 367,
+            "hits": 658,
+            "regret": 39,
+            "seeds": [
+              659,
+              660,
+              663
+            ],
+            "paired": {
+              "delta": 0.0,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 0,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.0
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "pair": {
+            "entered": 1,
+            "left": 0,
+            "swaps": 81,
+            "invalid": 0,
+            "fn": 368,
+            "hits": 659,
+            "regret": 38,
+            "seeds": [
+              659,
+              663,
+              663
+            ],
+            "paired": {
+              "delta": 0.001288659793814433,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 1,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.006389776357827476
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0023094688221709007
+              ]
+            }
+          },
+          "soft": {
+            "entered": 1,
+            "left": 0,
+            "swaps": 123,
+            "invalid": 0,
+            "fn": 368,
+            "hits": 659,
+            "regret": 38,
+            "seeds": [
+              659,
+              661,
+              663
+            ],
+            "paired": {
+              "delta": 0.001288659793814433,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 1,
+              "negative": 0,
+              "ci": [
+                0.0,
+                0.006389776357827476
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.0,
+                0.0023094688221709007
+              ]
+            }
+          },
+          "pure": {
+            "entered": 17,
+            "left": 20,
+            "swaps": 658,
+            "invalid": 0,
+            "fn": 371,
+            "hits": 655,
+            "regret": 42,
+            "seeds": [
+              642,
+              657,
+              654
+            ],
+            "paired": {
+              "delta": -0.003865979381443299,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 3,
+              "negative": 3,
+              "ci": [
+                -0.0577318615387379,
+                0.011194029850746268
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.013856812933025405,
+                0.003896103896103896
+              ]
+            }
+          },
+          "previous": {
+            "entered": 22,
+            "left": 14,
+            "swaps": 1229,
+            "invalid": 0,
+            "fn": 372,
+            "hits": 666,
+            "regret": 31,
+            "paired": {
+              "delta": 0.010309278350515464,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 4,
+              "negative": 1,
+              "ci": [
+                -0.010336012732873026,
+                0.030705135636447896
+              ],
+              "replicates": 10000,
+              "leave": [
+                0.005555555555555556,
+                0.014248704663212436
+              ]
+            }
+          },
+          "ratio": {
+            "entered": 24,
+            "left": 72,
+            "swaps": 2062,
+            "invalid": 0,
+            "fn": 358,
+            "hits": 610,
+            "regret": 87,
+            "paired": {
+              "delta": -0.061855670103092786,
+              "groups": 80,
+              "contributing": 39,
+              "positive": 1,
+              "negative": 12,
+              "ci": [
+                -0.15859550774233802,
+                -0.03461469989827061
+              ],
+              "replicates": 10000,
+              "leave": [
+                -0.08775981524249422,
+                -0.05138888888888889
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
