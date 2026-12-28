@@ -12,9 +12,17 @@ test("All 41 four-record replays account for 72 slots under every policy",()=>{
       {document:{getElementById:id=>nodes[id]},Option:function(label,value){this.value=value}});
   assert.match(nodes.entries.innerHTML,/101/);
   assert.match(nodes.detail.textContent,/2 条记录减少/);
+  assert.match(nodes.detail.textContent,/100 号少 4 次、101 号少 7 次/);
+  assert.match(nodes.trade.textContent,/4 条记录多覆盖 13 次，另 10 条少覆盖 250 次，合计少覆盖 237 次/);
+  assert.match(nodes.donors.textContent,/48 条记录让出名额，其中 27 条/);
   let total=0;
   for(const db of ["af","st"]){
     nodes.db.value=db;nodes.db.onchange();
+    if(db==="st"){
+      assert.match(nodes.note.textContent,/区间包含零/);
+      assert.match(nodes.donors.textContent,/46 条记录让出名额，其中 16 条/);
+      assert.match(nodes.trade.textContent,/1 条记录多覆盖 1 次，其余记录持平/);
+    }
     for(const {value} of nodes.batch.items){
       nodes.batch.value=value;nodes.batch.onchange();total++;
       assert.equal(nodes.sum.innerHTML.match(/72 段/g).length,3);

@@ -50,6 +50,13 @@ class FinalCheck(unittest.TestCase):
             for r in study:
                 q = lock["queues"][db][r["record"]]
                 self.assertLessEqual(q["loss"],LIMIT)
+                self.assertEqual(q["batch"],int(r["batch"]))
+                order = sorted(("fixed","bounded","protected"),key=lambda k:len(q[k]))
+                for a,b in zip(order,order[1:]):
+                    self.assertEqual(q[a],q[b][:len(q[a])])
+                    self.assertLessEqual(int(r[a]),int(r[b]))
+                    if len(q[a])==len(q[b]):
+                        self.assertEqual(r[a],r[b])
                 for m in ("fixed","bounded","protected"):
                     self.assertEqual(len(set(q[m])),int(r[m+"_n"]))
                     self.assertLessEqual(int(r[m]),int(r["events"]))
