@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECGInspect · 核心结果</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f5;color:#133746;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+header{background:#113542;color:#efffff}main,header div{max-width:1040px;margin:auto;padding:22px}header div,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header div{padding-block:15px}header b{color:#70e0c7;font-size:19px}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:19px}p,small{color:#4f6871}small{font-size:14px}section{border:1px solid #dae4e5;background:white;padding:22px;border-radius:12px;margin-block:16px}select{font:inherit;color:#173f48;background:white;padding:8px;border:1px solid #98b4b8;border-radius:7px}label{white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#f0f4f5;padding:16px;border-radius:9px}.card:last-child{background:#def3ec}.card strong{font-size:31px;display:block}.track{background:#d6e1e4;border-radius:3px;margin:8px 0 12px}.track i{display:block;height:9px;background:#406881;border-radius:3px}.card:last-child i{background:#087860}
+#note{color:#134658;margin-top:18px;margin-bottom:0}table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:right}th,td{padding:10px 12px;border-bottom:1px solid #dce7e7}th{font-weight:500;color:#4f6871}th:first-child,td:first-child{text-align:left}td:last-child{background:#eff8f4}tfoot{font-weight:600}.loss{color:#a83f1f;font-weight:bold}.up{color:#037458;font-weight:bold}#detail{border-left:4px solid #0a8275;padding-left:12px;margin-top:16px;color:#173f48}summary{cursor:pointer}details p{margin-top:10px}
+@media(max-width:650px){main,section{padding:13px}.cards{gap:6px}.card{padding:9px}.card strong{font-size:22px}small{font-size:13px}td,th{padding:8px 6px}}
+</style>
+<header><div><b>ECGInspect</b> 复核预算研究　/　1.0</div></header>
+<main>
+<h1>四条记录，怎样分配 72 个复核名额？</h1>
+<p>每条记录长 30 分钟。每个名额查看 10 秒波形，每批合计查看 12 分钟。三种策略使用相同的心搏标记、计数网络和总预算。</p>
+<section aria-live="polite">
+<div class="line"><h2>入选片段覆盖了多少次错误？</h2><label>数据库　<select id="db"><option value="st">长程 ST</option><option value="af" selected>长程房颤</option></select></label></div>
+<p id="meta"></p><div id="cards" class="cards"></div>
+<p id="note"></p></section>
+<section aria-live="polite"><div class="line"><h2>查看每条记录的得失</h2><label>回放　<select id="batch"></select></label></div>
+<p>每格显示分到的段数和其中的错误次数。括号内为相比固定分配的覆盖变化。</p>
+<div style="overflow:auto"><table><thead><tr><th>记录</th><th>错误总数</th><th>固定分配</th><th>普通保底</th><th>保护分配</th></tr></thead><tbody id="entries"></tbody><tfoot id="sum"></tfoot></table></div><p id="detail"></p>
+<small>默认展示事后选取的案例。上方汇总始终包括该数据库的全部批次。</small></section>
+<section><h2>保护分配约束了什么？</h2>
+<p>固定分配为每条选 18 段。普通保底允许每条选 9–36 段。保护分配从每条固定队列的末位向前检查，最多让出累计预测分数为 0.05 的片段，再按全批分数分配剩余名额。阈值限制了预测分数，不能保证实际覆盖不下降。</p>
+<details><summary>数据来源、计分和验证范围</summary><p>长程 ST 取第 750–780 分钟，长程房颤取第 270–300 分钟。人群在前期实验中已出现。先锁定预测与队列，再对照参考标记计分。一次漏检或误检计一次错误，同一片段可有多次错误。按完整四条批次进行一万次配对重抽样。工作台日常复核不读取参考标注。该结果未测量真实人工纠错或操作耗时。</p></details></section>
+</main><script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
+const keys=["fixed","bounded","protected"],names=["固定分配","普通保底","保护分配"];
+const pct=x=>(x*100).toFixed(2),signed=x=>x>0?"+"+x:String(x);
+function replay(){
+ const db=el("db").value,rows=data.rows.filter(r=>r.db===db&&r.batch===el("batch").value);
+ const total=k=>rows.reduce((sum,r)=>sum+Number(r[k]),0);
+ const cells=r=>keys.map(k=>{
+  const delta=r[k]-r.fixed;
+  return '<td>'+r[k+"_n"]+' 段 / '+r[k]+' 次'+(k==="fixed"?"":' <span class="'+(delta<0?"loss":delta>0?"up":"")+'">('+signed(delta)+')</span>')+'</td>';
+ }).join("");
+ el("entries").innerHTML=rows.map(r=>"<tr><td>"+r.record+"</td><td>"+r.events+"</td>"+cells(r)+"</tr>").join("");
+ const aggregate=Object.fromEntries(Object.keys(rows[0]).map(k=>[k,total(k)]));
+ el("sum").innerHTML="<tr><td>合计</td><td>"+total("events")+"</td>"+cells(aggregate)+"</tr>";
+ const losses=m=>rows.filter(r=>Number(r[m])<Number(r.fixed)).length;
+ put("detail","相对固定分配，本批普通保底有 "+losses("bounded")+" 条记录减少，保护分配有 "+losses("protected")+" 条减少。保护分配相对普通保底的总覆盖变化为 "+signed(total("protected")-total("bounded"))+" 次。");
+}
+function render(){
+ const db=el("db").value,d=data.results[db],m=d.methods;
+ put("meta",d.records+" 条记录，"+d.batches+" 批，共 "+d.events+" 次可计分错误。横条表示覆盖率。");
+ el("cards").innerHTML=keys.map((k,i)=>{
+ const v=m[k],p=pct(v.hits/d.events);
+ return '<div class="card">'+names[i]+'<strong>'+v.hits+' 次</strong>'+p+'%<div class="track"><i style="width:'+p+'%"></i></div><small>'+(i?v.up+' 条增加，'+v.down+' 条减少':'每条 18 段，作为对照')+'</small></div>';
+ }).join("");
+ const v=m.protected;
+ put("note","保护分配比固定分配多覆盖 "+v.delta+" 次，覆盖率提高 "+pct(v.delta/d.events)+" 个百分点，批次配对 95% 区间为 "+v.ci.map(pct).join(" 至 ")+" 个百分点。"+(db==="st"?"区间下界触及零。":"与普通保底相比，保护分配少覆盖 "+(m.bounded.hits-v.hits)+" 次。"));
+ el("batch").replaceChildren(...Array.from({length:d.batches},(_,i)=>new Option("第 "+(i+1)+" 批",String(i+1))));
+ el("batch").value=db==="af"?"19":"16";replay();
+}
+if(data){el("db").onchange=render;el("batch").onchange=replay;render()}else put("meta","请运行 python closing_demo.py 生成演示页面。");
+</script></html>

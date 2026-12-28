@@ -34,9 +34,12 @@ from rank_live import explain as rank_scores
 from rank_demo import build as rank_page
 from cost_demo import build as cost_page
 from cost_swap import explain as cost_scores
+from joint_planner import priorities
+from closing_demo import build as final_page
+from functools import lru_cache
 
 PORT = 8765
-VERSION = "0.16.0"
+VERSION = "1.0.0"
 WEB = ROOT / "web"
 Index = Annotated[int,Param(ge=0,lt=180)]
 RecordId = Annotated[int,Param(ge=1,le=2147483647)]
@@ -46,10 +49,11 @@ class Preview(BaseModel):
     model_config = ConfigDict(extra="forbid",strict=True)
     ids: list[Annotated[int,Field(ge=1,le=2147483647)]] = Field(min_length=2,max_length=48)
     budget: int = Field(ge=2,le=8640)
+    neural: bool = False
 
 
 class Schedule(Preview):
-    policy: Literal["fixed","bounded","free"]
+    policy: Literal["fixed","bounded","free","protected"]
     token: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
@@ -100,6 +104,10 @@ def make_app(filename=None, port=PORT):
     @api.get("/")
     def studio():
         return FileResponse(WEB/"studio.html")
+
+    @api.get("/results")
+    def results_page():
+        return HTMLResponse(final_page())
 
     @api.get("/cost")
     def cost_replay():
@@ -205,13 +213,25 @@ def make_app(filename=None, port=PORT):
             files.append(content)
         return ingest(name,*files)
 
+    @lru_cache(maxsize=64)
+    def count_scores(rid):
+        # Immutable waveform and original markers only. Revisions affect eligibility in the transaction.
+        with guard:
+            return priorities(*model_input(rid))
+
+    def scheduling_request(plan):
+        args = plan.model_dump()
+        if args.pop("neural"):
+            args["predictions"] = {rid:count_scores(rid) for rid in set(plan.ids)}
+        return store.schedule(**args)
+
     @api.post("/api/schedules/preview")
     def preview(plan:Preview):
-        return store.schedule(**plan.model_dump())
+        return scheduling_request(plan)
 
     @api.post("/api/schedules")
     def commit(plan:Schedule):
-        return store.schedule(**plan.model_dump())
+        return scheduling_request(plan)
 
     @api.get("/api/schedules")
     def schedules():

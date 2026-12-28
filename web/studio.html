@@ -8,8 +8,8 @@
 </head>
 <body>
 <header><div class="width nav">
-<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small>v0.16</small></div>
-<nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a><a id="costReplay" href="/cost" target="_blank" rel="noopener">代价敏感排序 ↗</a><a id="rankReplay" href="/ranking" target="_blank" rel="noopener">有限预算排序 ↗</a><a id="robustReplay" href="/robust" target="_blank" rel="noopener">鲁棒性实验 ↗</a><a id="multiReplay" href="/multi" target="_blank" rel="noopener">多任务实验 ↗</a><a id="adaptiveReplay" href="/adaptive" target="_blank" rel="noopener">反馈调度回放 ↗</a><a id="riskReplay" href="/risk" target="_blank" rel="noopener">风险决策实验 ↗</a><a id="deepReplay" href="/deep" target="_blank" rel="noopener">深度集成实验 ↗</a><a id="oodReplay" href="/ood" target="_blank" rel="noopener">OOD 实验 ↗</a></nav>
+<div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 17H8L13 5L19 28L24 11L28 17H35" stroke="#68e5c8" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>ECGInspect<small id="version">v1.0</small></div>
+<nav><button id="home" aria-current="page">记录库</button><button id="scheduleNav">批量复核</button><button id="resume" hidden>心搏复核</button><a href="/experiment" target="_blank" rel="noopener">批量调度实验 ↗</a><a id="resultsLink" href="/results" target="_blank" rel="noopener">核心结果 ↗</a><details class="topics"><summary>专题实验</summary><div><a id="costReplay" href="/cost" target="_blank" rel="noopener">代价敏感排序 ↗</a><a id="rankReplay" href="/ranking" target="_blank" rel="noopener">有限预算排序 ↗</a><a id="robustReplay" href="/robust" target="_blank" rel="noopener">鲁棒性实验 ↗</a><a id="multiReplay" href="/multi" target="_blank" rel="noopener">多任务实验 ↗</a><a id="adaptiveReplay" href="/adaptive" target="_blank" rel="noopener">反馈调度回放 ↗</a><a id="riskReplay" href="/risk" target="_blank" rel="noopener">风险决策实验 ↗</a><a id="deepReplay" href="/deep" target="_blank" rel="noopener">深度集成实验 ↗</a><a id="oodReplay" href="/ood" target="_blank" rel="noopener">OOD 实验 ↗</a></div></details></nav>
 <span class="local">●　仅本机运行</span></div></header>
 <main class="width">
 <div id="message" role="status" hidden></div>
@@ -46,12 +46,14 @@
 <div class="between"><h2>总复核预算</h2><div id="presets" class="row"></div></div>
 <div class="row duration"><label><input id="slots" type="number" min="2" step="1" value="2" aria-label="总片段数"> 段</label><span>× 10 秒</span><strong id="duration"></strong></div>
 <p class="hint" id="range"></p>
+<label id="neuralLabel" class="neuralChoice"><input type="checkbox" id="neural"> 使用计数网络，增加保护分配</label>
+<p id="neuralHint" class="hint" hidden>按逐段预测值联合排序与分配。首次计算可能需要几秒。研究只评价了完整半小时记录。</p>
 <button id="compare" class="primary">比较三种方案</button>
 </section>
 </div>
 <section id="comparison" class="block" hidden>
 <div class="between"><h2>名额分配对比</h2><small id="summary"></small></div>
-<div class="table-scroll"><table id="allocation"><thead><tr><th>记录</th><th>待复核</th><th>固定分配</th><th>保底分配</th><th>自由分配</th></tr></thead><tbody id="allocationRows"></tbody></table></div>
+<div class="table-scroll"><table id="allocation"><thead><tr><th>记录</th><th>待复核</th><th>固定分配</th><th>保底分配</th><th>自由分配</th><th id="protectedCol" hidden>保护分配</th></tr></thead><tbody id="allocationRows"></tbody></table></div>
 <div id="policies"></div>
 <p id="policyHint" class="hint"></p>
 <div class="between line"><small>分数之和仅供方案比较，无法据此计算实际错误覆盖率。</small><button class="primary" id="startSchedule">保存任务并开始复核　→</button></div>

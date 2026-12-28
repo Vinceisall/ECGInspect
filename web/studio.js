@@ -421,7 +421,7 @@ function renderSignal(s){
   if(multi)renderMulti(s);
   $("deepPanel").hidden=!deep;
   if(deep)renderDeep(s);
-  $("modelLabel").textContent=ranking?"复核优先分":pair?"预计检测错误数":multi?(noiseMode(sort)?"干扰分数":"多任务预计错误数"):deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
+  $("modelLabel").textContent=task?.priorities?"计数网络分数":ranking?"复核优先分":pair?"预计检测错误数":multi?(noiseMode(sort)?"干扰分数":"多任务预计错误数"):deep?({distance:"特征距离",audit:"特征距离",spectral:"频谱偏移",guard:"排查分数",consensus:"校正计数",deep:"网络标准差",center:"交叉均值",average:"五网均值"}[sort]):cnn&&sort==="risk"?"换位前校正分数":cnn&&sort==="transfer"?"自适应排序分数":cnn?"卷积预测总数":"融合模型分数";
   $("localMap").hidden=!cnn;
   if(cnn){
     $("peakSecond").textContent="建议核对 "+clock(index*10+view.peak)+" – "+clock(index*10+view.peak+1);
@@ -583,6 +583,12 @@ window.addEventListener("resize",draw);
 // A previous running service can read the new static files before it has the new route.
 if(window.location.port){
   request("/api/health").then(info=>{
+    if(info.version.startsWith("0.")){
+      $("version").textContent="v"+info.version;
+      $("neuralLabel").hidden=true;
+      $("resultsLink").removeAttribute("href");
+      $("resultsLink").textContent="核心结果需打开 v1.0 地址";
+    }
     if(/^0\.(?:[0-9]|1[0-5])\./.test(info.version)){
       $("costReplay").removeAttribute("href");
       $("costReplay").textContent="代价敏感排序需打开 v0.16 地址";

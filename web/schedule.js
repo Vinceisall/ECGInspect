@@ -1,5 +1,5 @@
 "use strict";
-const policyNames={fixed:"固定分配",bounded:"保底分配",free:"自由分配"};
+const policyNames={fixed:"固定分配",bounded:"保底分配",free:"自由分配",protected:"保护分配"};
 const selectedIds=new Set();
 let available=[],preview=null,policy="bounded",percentage=10;
 const postJSON=(url,body)=>request(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -105,15 +105,26 @@ async function ingestGroup(pairs){
   percentage=10;
   await planning([...new Set(ids)]);
 }
-const planSpec=()=>({ids:[...selectedIds],budget:Number($("slots").value)});
-$("compare").onclick=()=>run(calculate);
+$("neural").onchange=()=>{
+  invalidate();
+  $("neuralHint").hidden=!$("neural").checked;
+  $("compare").textContent=$("neural").checked?"比较四种方案":"比较三种方案";
+  if(policy==="protected")policy="bounded";
+};
+const planSpec=()=>({ids:[...selectedIds],budget:Number($("slots").value),...($("neural").checked?{neural:true}:{})});
+$("compare").onclick=()=>run(calculate,$("neural").checked?"正在计算各条记录的复核分数…":"");
 async function calculate(){
   invalidate();
-  preview=await postJSON("/api/schedules/preview",planSpec());
+  const spec=planSpec(),result=await postJSON("/api/schedules/preview",spec);
+  if(JSON.stringify(spec)!==JSON.stringify(planSpec()))return;
+  preview=result;
   $("comparison").hidden=false;
   $("summary").textContent=preview.budget+" 段 · "+duration(preview.budget)+" · "+preview.model;
   const body=$("allocationRows");body.replaceChildren();
-  const keys=Object.keys(policyNames);
+  const keys=Object.keys(policyNames).filter(k=>preview.summary[k]);
+  $("protectedCol").hidden=!preview.summary.protected;
+  $("policies").className=preview.summary.protected?"four":"";
+  if(!keys.includes(policy))policy="bounded";
   const max=Math.max(...preview.rows.flatMap(r=>keys.map(k=>r[k])));
   for(const r of preview.rows){
     const tr=document.createElement("tr");
@@ -124,6 +135,7 @@ async function calculate(){
       td.append(bar,text("b",r[k]+" 段"));
       td.className=k;
       if(k==="bounded")td.title="本条范围 "+r.low+" 至 "+r.high+" 段";
+      if(k==="protected")td.title="最低保留 "+r.protected_low+" 段，实际让出分数 "+r.donated_score.toFixed(4);
       tr.append(td);
     }
     body.append(tr);
@@ -144,6 +156,7 @@ function choosePolicy(k){
   $("policyHint").textContent={
     fixed:"按剩余段数比例分配，每条至少 1 段，再分别选择各条的高分片段。",
     bounded:"每条至少取固定名额的一半（向下取整，最少 1 段），至多取两倍。剩余名额按全批分数分配。",
+    protected:"在保底范围内，只允许从原固定队列末尾让出累计预测分数不超过 0.05 的片段。仅约束模型分数，实际错误覆盖仍可能下降。",
     free:"全批直接选择最高分片段，低分记录可能完全没有入选片段。"
   }[k];
 }
@@ -184,6 +197,9 @@ function syncQueue(){
 async function openItem(data,item){
   const path="/api/records/"+item.record_id;
   const [next,wave]=await Promise.all([request(path),request(path+"/windows/"+item.index)]);
+  if(data.priorities){
+    for(const row of next.segments)row.score=data.priorities[next.id][row.index];
+  }
   task=data;record=next;syncQueue();
   const own=data.queue.filter(i=>i.record_id===next.id).map(i=>i.index);
   $("exportPlan").href="/api/schedules/"+data.id+"/export?order="+data.order;

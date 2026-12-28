@@ -95,7 +95,7 @@ class Library:
                     "SELECT * FROM revisions WHERE record_id=? ORDER BY rowid",(rid,))]
             return info
 
-    def schedule(self, ids, budget, policy=None, token=None):
+    def schedule(self, ids, budget, policy=None, token=None, predictions=None):
         """Preview or commit a snapshot. No waveform or expert label enters the scheduler."""
         with self.db() as con:
             con.execute("BEGIN IMMEDIATE" if policy else "BEGIN")
@@ -106,11 +106,19 @@ class Library:
                     raise Missing()
                 records.append(dict(id=rid,name=row["name"],states=self.snapshots(con,rid),
                                     **json.loads(row["metadata"])))
-            plan,queues = compare(records,budget)
+            if predictions is not None:
+                from joint_planner import joint
+                plan,queues = joint(records,budget,predictions)
+            else:
+                plan,queues = compare(records,budget)
+            if policy is not None and policy not in queues:
+                raise InvalidPlan("保护分配需要选择计数网络")
             if policy is None:
                 return plan
             if token != plan["token"]:
                 raise InvalidPlan("待复核片段已变化，请重新计算方案")
+            if predictions is not None:
+                plan["priorities"] = predictions
             plan.update(policy=policy,queue=queues[policy])
             con.execute("INSERT OR IGNORE INTO schedules(token,policy,created,plan) VALUES(?,?,?,?)",
                         (token,policy,stamp(),json.dumps(plan,allow_nan=False)))

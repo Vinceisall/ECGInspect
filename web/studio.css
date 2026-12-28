@@ -118,3 +118,13 @@ nav{gap:5px}nav button,nav a{padding-inline:10px}
 #transferPanel{padding:10px 14px;margin:10px 0;border-left:4px solid #148576;background:#edf8f6;color:#174b48;border-radius:6px;line-height:1.7}
 #transferPanel .between{flex-wrap:wrap}
 #transferContext{font-size:14px}
+.topics{position:relative;color:#dce9eb}
+.topics summary{cursor:pointer;padding:9px 12px}
+.topics[open] summary{background:#2b4b58;border-radius:7px}
+.topics div{position:absolute;right:0;top:calc(100% + 6px);background:#102e3b;display:grid;padding:8px;box-shadow:0 8px 24px #142d3c38;border-radius:9px;min-width:210px;z-index:20}
+.neuralChoice{display:block;padding:9px 0 14px;color:#145b51;cursor:pointer}
+.neuralChoice input{accent-color:#146657}
+#allocation:has(th#protectedCol:not([hidden])) td[class]{width:18%}
+#allocation[data-policy=protected] .protected i{background:#ccece3;box-shadow:inset -2px 0 var(--teal)}
+@media(min-width:800px){#policies.four{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.topics[open]{width:100%}.topics div{position:static;grid-template-columns:1fr 1fr;box-shadow:none}}
